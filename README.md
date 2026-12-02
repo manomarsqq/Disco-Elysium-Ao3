@@ -10,7 +10,8 @@ Write Disco Elysium-style dialogue for your AO3 fic by clicking and typing, the 
 - People and YOU are white. Your own characters or invented skills can pick from seven extra colours.
 - Skill checks show as a grey tag after the name: `LOGIC [Challenging: Success] – ...`
 - Narration lines with no speaker, an optional heading (a place, a time) and an optional portrait.
-- Numbered reply choices that light up when a reader points at them, with white or red check tags, and greyed-out "already picked" replies.
+- Numbered reply choices with white or red check tags. Mark the one **the story takes**: readers click it, the list disappears, it's repeated as a YOU line, and the conversation carries on. The other replies can each have a short **side answer** that opens under them when clicked.
+- **Dice rolls** for checks: you pick both dice and the skill level, so the story decides the result. The dice tumble for about a second, land on your faces, and show the sum against the difficulty with SUCCESS or FAILURE. Double six always succeeds and double one always fails, as in the game.
 - **Continue mode:** readers see one line and a CONTINUE button, like the game. Each click unfolds the next line and its words fade in one after another, at slow, normal or fast speed.
 - **Watch mode:** lines fade in one by one by themselves, like Speech Cabinet's Watch, once a reader points at or taps the box. Slow, normal or fast. AO3 allows no JavaScript or CSS animations, so it can't start on its own when the reader scrolls to it.
 - **Enter** starts the next line with the previous speaker, so a back-and-forth is quick to type.

@@ -79,7 +79,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(-
 .actions, .code-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .status { font-size: 13.5px; color: var(--ok); }
 label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
-input[type=text], input[type=url], select, textarea {
+input[type=text], input[type=url], input[type=number], select, textarea {
   width: 100%; font: 14px/1.4 var(--f-body); color: var(--ink); background: var(--panel-2);
   border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px;
 }
@@ -89,7 +89,7 @@ textarea { resize: vertical; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .check { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--ink); font-size: 13.5px; cursor: pointer; }
 .check input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
-details summary { cursor: pointer; font-weight: 600; font-size: 14px; margin-top: 10px; }
+.panel > details > summary { cursor: pointer; font-weight: 600; font-size: 14px; margin-top: 10px; }
 textarea.code {
   font: 12.5px/1.45 var(--f-mono); min-height: 170px; margin-top: 10px; white-space: pre; overflow: auto;
 }
@@ -120,6 +120,7 @@ textarea.code {
 .ln-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }
 .ln-grid3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .ln-checks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.ln-dice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .ln textarea { min-height: 58px; }
 .add-bar { display: flex; flex-wrap: wrap; gap: 8px; }
 .empty { border: 1px dashed var(--line); border-radius: 9px; padding: 18px; text-align: center; color: var(--muted); }
@@ -449,6 +450,7 @@ textarea.code {
   color: #f6ece6;
   font-size: 0.8em;
   text-transform: uppercase;
+  font-weight: normal;
   letter-spacing: 0.16em;
   text-indent: 0;
   cursor: pointer;
@@ -470,6 +472,7 @@ textarea.code {
 .sc-more:not([open]) + .sc-step {
   max-height: 0;
   opacity: 0;
+  visibility: hidden;               /* can't be clicked or tabbed to while folded */
   margin-top: 0;
   margin-bottom: 0;
   padding-top: 0;
@@ -514,6 +517,114 @@ textarea.code {
 .sc-d109 { transition-delay: 5.45s; }  .sc-d110 { transition-delay: 5.50s; }  .sc-d111 { transition-delay: 5.55s; }  .sc-d112 { transition-delay: 5.60s; }
 .sc-d113 { transition-delay: 5.65s; }  .sc-d114 { transition-delay: 5.70s; }  .sc-d115 { transition-delay: 5.75s; }  .sc-d116 { transition-delay: 5.80s; }
 .sc-d117 { transition-delay: 5.85s; }  .sc-d118 { transition-delay: 5.90s; }  .sc-d119 { transition-delay: 5.95s; }  .sc-d120 { transition-delay: 6.00s; }
+
+
+/* =====================================================================
+   8. CLICKABLE REPLIES AND DICE
+   The reply the story takes is a <details class="sc-pick">; replies
+   with a short answer of their own are <details class="sc-side">;
+   anything else stays a plain <p class="sc-opt sc-dead">.
+   <div class="sc-choices">
+   <details class="sc-side"><summary class="sc-opt"><span class="sc-num">1.</span> "Who has the key?"</summary>
+   <p class="sc-line sc-answer"><span class="sc-name">Kim Kitsuragi</span> <span class="sc-dash">–</span> Nobody, I'd guess.</p>
+   </details>
+   <details class="sc-pick"><summary class="sc-opt"><span class="sc-num">2.</span> Kick the door in.</summary></details>
+   </div>
+   <p class="sc-line sc-echo sc-after">YOU – Kick the door in.</p>
+   <p class="sc-roll sc-after">...the dice...</p>
+   Everything after a reply list gets "sc-after" and stays folded away
+   until the story's reply is clicked. Then the list disappears and the
+   conversation carries on from there.
+
+   These rules use ":has()", which every current browser understands.
+   In one that doesn't, nothing gets hidden and the whole conversation
+   simply shows.
+
+   (Timings in this section use the long names, transition-property and
+   transition-duration, so they don't undo the sc-dN delays above.)
+   ===================================================================== */
+
+/* Clickable replies look like the others. */
+.sc-box summary.sc-opt { display: block; list-style: none; margin-top: 0; font-size: 1em; font-weight: normal; }
+.sc-box summary.sc-opt::-webkit-details-marker { display: none; }
+.sc-pick, .sc-side { display: block; margin: 0; padding: 0; }
+
+/* Replies that do nothing when clicked don't light up. */
+.sc-box .sc-opt.sc-dead { cursor: default; }
+.sc-box .sc-opt.sc-dead:not(.sc-used):hover { color: #d9603a; }
+
+/* A side answer: the reply greys out and its answer shows underneath. */
+.sc-box .sc-side[open] > summary { color: #7a7a80; }
+.sc-box .sc-answer { margin: 0.1em 0 0.7em 1.4em; }
+
+/* Once the story's reply is clicked, the list goes away... */
+.sc-choices:has(> .sc-pick[open]) { display: none; }
+
+/* ...and what comes after it unfolds. */
+.sc-after {
+  max-height: 60em;
+  overflow: hidden;
+  transition-property: max-height, opacity;
+  transition-duration: 0.6s, 0.4s;
+}
+.sc-choices:not(:has(> .sc-pick[open])) ~ .sc-after {
+  max-height: 0;
+  opacity: 0;
+  visibility: hidden;               /* can't be clicked or tabbed to while folded */
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-top-width: 0;
+}
+.sc-choices:not(:has(> .sc-pick[open])) ~ .sc-after .sc-w { opacity: 0; }
+
+/* The dice roll line. */
+.sc-box .sc-roll { text-indent: 0; padding-left: 0; }
+
+/* Each die is a stack of faces in the same spot. Every face shows up a
+   moment after the one before and covers it, so the die seems to
+   tumble; the last face in the stack is the one it lands on. */
+.sc-die {
+  display: inline-block;
+  position: relative;
+  width: 1em;
+  height: 1em;
+  margin: 0 0.12em;
+  font-size: 1.6em;
+  line-height: 1;
+  vertical-align: -0.2em;
+}
+.sc-f {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1em;
+  height: 1em;
+  background: #f2f2f2;
+  color: #111111;
+  border-radius: 0.12em;
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", "DejaVu Sans", sans-serif;
+  line-height: 1;
+  text-align: center;
+  text-indent: 0;
+  transition-property: opacity;
+  transition-duration: 0.05s;
+}
+.sc-choices:not(:has(> .sc-pick[open])) ~ .sc-after .sc-f { opacity: 0; }
+.sc-more:not([open]) + .sc-step .sc-f { opacity: 0; }
+
+/* The sum and the verdict, each kept on one line. */
+.sc-sum { color: #a1a1aa; white-space: nowrap; }
+.sc-res {
+  margin-left: 0.3em;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.sc-ok { color: #8fd16a; }
+.sc-bad { color: #e23b3b; }
 </script>
 </head>
 <body>
@@ -580,7 +691,7 @@ textarea.code {
         <button type="button" class="btn-small" data-add="narr">+ Narration</button>
         <button type="button" class="btn-small" data-add="opt">+ Reply choice</button>
       </div>
-      <p class="hint" style="margin-top:10px">Press <b>Enter</b> in a text box to start the next line, <b>Shift+Enter</b> to stay. Write <code>*italics*</code> and <code>**bold**</code> with stars. Skill names pick their colour by themselves; anyone else is white unless you choose a colour.</p>
+      <p class="hint" style="margin-top:10px">Press <b>Enter</b> in a text box to start the next line, <b>Shift+Enter</b> to stay. Write <code>*italics*</code> and <code>**bold**</code> with stars. Skill names pick their colour by themselves; anyone else is white unless you choose a colour. In a group of reply choices, tick <b>The story takes this reply</b> on one of them: the lines you put after the group are what happens once a reader clicks it.</p>
 
       <datalist id="who-list"></datalist>
     </section>
@@ -673,7 +784,7 @@ textarea.code {
   /* ---------- State ---------- */
   function newLine(type, who) {
     if (type === "narr") return { type: "narr", text: "" };
-    if (type === "opt") return { type: "opt", tag: "", red: false, used: false, text: "" };
+    if (type === "opt") return { type: "opt", tag: "", red: false, used: false, text: "", pick: false, echo: true, roll: false, d1: 5, d2: 3, bonus: 3, sideWho: "", sideText: "" };
     return { type: "line", who: who || "You", color: "auto", diff: "", result: "Success", text: "" };
   }
   function emptyState() { return { head: "", portrait: "", portraitAlt: "", mode: "", speed: "normal", lines: [newLine("line")] }; }
@@ -689,10 +800,13 @@ textarea.code {
         { type: "line", who: "Electrochemistry", color: "auto", diff: "Easy", result: "Failure", text: "Forget the door. There's a half-finished pack of Astra cigarettes on the ground, and nobody's watching." },
         { type: "line", who: "You", color: "auto", diff: "", result: "Success", text: "Kim. Did you just hear something knock?" },
         { type: "line", who: "Kim Kitsuragi", color: "auto", diff: "", result: "Success", text: "I... yes. Okay. Stand back, detective." },
-        { type: "opt", tag: "", red: false, used: true, text: "\"Who has the key to this thing?\"" },
-        { type: "opt", tag: "Physical Instrument - Formidable 12", red: false, used: false, text: "Kick the door in." },
-        { type: "opt", tag: "Electrochemistry - Medium 10", red: true, used: false, text: "Pick up the cigarettes first." },
-        { type: "opt", tag: "", red: false, used: false, text: "\"Let's come back later.\" [Leave.]" }
+        { type: "opt", tag: "", red: false, used: false, text: "\"Who has the key to this thing?\"", pick: false, echo: true, roll: false, d1: 5, d2: 3, bonus: 3, sideWho: "Kim Kitsuragi", sideText: "Nobody, I'd guess. Nobody's been down here in weeks." },
+        { type: "opt", tag: "Physical Instrument - Formidable 12", red: false, used: false, text: "Kick the door in.", pick: true, echo: true, roll: true, d1: 5, d2: 4, bonus: 3, sideWho: "", sideText: "" },
+        { type: "opt", tag: "Electrochemistry - Medium 10", red: true, used: false, text: "Pick up the cigarettes first.", pick: false, echo: true, roll: false, d1: 5, d2: 3, bonus: 3, sideWho: "Electrochemistry", sideText: "Yes. Yes! Nobody will ever know." },
+        { type: "opt", tag: "", red: false, used: false, text: "\"Let's come back later.\" [Leave.]", pick: false, echo: true, roll: false, d1: 5, d2: 3, bonus: 3, sideWho: "", sideText: "" },
+        { type: "line", who: "Physical Instrument", color: "auto", diff: "Formidable", result: "Success", text: "Heel, not toes. Put your whole sorry weight behind it." },
+        { type: "narr", text: "The hinge gives with a shriek of rust. Something inside the container goes very still." },
+        { type: "line", who: "Kim Kitsuragi", color: "auto", diff: "", result: "Success", text: "Well... that's one way to open a door." }
       ]
     };
   }
@@ -743,72 +857,132 @@ textarea.code {
     return out.join(" ");
   }
 
+  /* ---------- Dice ---------- */
+  var DIE = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+  /* "Logic - Challenging 12" -> skill and target number */
+  function rollInfo(o) {
+    var m = String(o.tag || "").match(/^\s*\[?\s*(.+?)\s*[-–:]\s*[^\d\]]*?(\d+)\s*\]?\s*$/);
+    if (!m) return null;
+    var d1 = +o.d1 || 1, d2 = +o.d2 || 1, bonus = +o.bonus || 0, target = +m[2];
+    var total = d1 + d2 + bonus;
+    /* Disco Elysium's rule: double six always succeeds, double one always fails */
+    var ok = d1 === 6 && d2 === 6 ? true : d1 === 1 && d2 === 1 ? false : total >= target;
+    return { skill: m[1], target: target, total: total, ok: ok, d1: d1, d2: d2, bonus: bonus };
+  }
+  /* one die: seven tumbling faces, then the face it lands on; k staggers the second die */
+  function dieHTML(final, k) {
+    var faces = [], prev = 0;
+    for (var j = 0; j < 7; j++) {
+      var f = ((final * 5 + j * 4 + k * 3 + j * j) % 6) + 1;
+      if (f === prev) f = (f % 6) + 1;
+      if (j === 6 && f === final) f = (f % 6) + 1;
+      faces.push(f); prev = f;
+    }
+    faces.push(final);
+    return '<span class="sc-die">' + faces.map(function (f, j) {
+      return '<span class="sc-f sc-d' + (2 + 2 * j + k) + '">' + DIE[f - 1] + "</span>";
+    }).join("") + "</span>";
+  }
+  function rollHTML(o) {
+    var r = rollInfo(o); if (!r) return "";
+    var fam = skillFamily(r.skill) || "white";
+    var b = r.bonus < 0 ? "- " + (-r.bonus) : "+ " + r.bonus;
+    return '<p class="sc-roll sc-after"><span class="' + nameClass(fam) + '">' + fmt(r.skill) + "</span> " +
+      dieHTML(r.d1, 0) + dieHTML(r.d2, 1) +
+      ' <span class="sc-w sc-d19 sc-sum">' + r.d1 + " + " + r.d2 + ' <span class="sc-bonus">' + b + "</span> = " + r.total + " vs " + r.target + "</span>" +
+      ' <span class="sc-w sc-d23 sc-res ' + (r.ok ? "sc-ok" : "sc-bad") + '">' + (r.ok ? "Success" : "Failure") + "</span></p>";
+  }
+
+  function speakerHTML(who, colorKey) {
+    return '<span class="' + nameClass(colorKey) + '">' + fmt(who) + '</span> ';
+  }
+
   function buildHTML(st) {
-    var out = [], ps = [];
     var watch = st.mode === "watch", click = st.mode === "click";
-    if (st.head.trim()) ps.push({ lead: true, html: '<p class="sc-head">' + fmt(st.head) + "</p>" });
-    if (st.portrait.trim()) ps.push({ lead: true, html: '<p class="sc-portrait"><img src="' + esc(st.portrait.trim()) + '" alt="' + esc(st.portraitAlt || "Portrait") + '" /></p>' });
-    var group = null, n = 0, t = 1, prevAt = 0, capped = false;
-    /* gives the next paragraph its start second, then moves the clock on by its reading time */
+    var out = [];
+    var t = 1, prevAt = 0, capped = false, gated = false, shown = 0;
+    /* Watch mode: gives the next paragraph its start second, then moves the clock on by its reading time */
     function at(text) {
-      if (!watch) return 0;
       var a = Math.max(Math.round(t), prevAt + 1);
       if (a > MAX_AT) { a = MAX_AT; capped = true; }
       prevAt = a; t = a + readTime(text, st.speed);
       return a;
     }
-    /* in Continue mode, every line after the first comes in word by word */
-    function body(text) {
-      var later = ps.some(function (q) { return !q.lead; });
-      return click && later ? wordsHTML(fmt(text), st.speed) : fmt(text);
-    }
-    st.lines.forEach(function (ln) {
-      if (ln.type === "opt") {
-        if (!group) { group = []; n = 0; ps.push({ group: group, at: at("") }); }
-        n++;
-        var cls = "sc-opt" + (ln.used ? " sc-used" : "");
-        var tag = ln.tag.trim();
-        if (tag && tag.charAt(0) !== "[") tag = "[" + tag + "]";
-        group.push({ cls: cls, html: '<span class="sc-num">' + n + '.</span> ' + (tag ? '<span class="' + (ln.red ? "sc-red" : "sc-white") + '">' + fmt(tag) + "</span> " : "") + fmt(ln.text) });
-        return;
-      }
-      group = null;
-      if (ln.type === "narr") { if (ln.text.trim()) ps.push({ cls: "sc-narr", html: body(ln.text), at: at(ln.text) }); return; }
-      var who = ln.who.trim() || "You";
-      var h = '<span class="' + nameClass(colourOf(ln)) + '">' + fmt(who) + "</span> ";
-      if (ln.diff) h += '<span class="sc-check">[' + esc(ln.diff) + ": " + esc(ln.result || "Success") + "]</span> ";
-      h += '<span class="sc-dash">–</span> ' + body(ln.text);
-      ps.push({ cls: "sc-line", html: h, at: at(who + " " + ln.text) });
-    });
-    /* mark the very last paragraph so it has no gap under it */
-    var last = ps[ps.length - 1];
-    if (last && last.group && last.group.length) last.group[last.group.length - 1].cls += " sc-last";
-    else if (last && last.cls) last.cls += " sc-last";
 
-    lastPlay = { total: watch ? prevAt : 0, capped: capped };
-    function fade(p) { return watch && p.at ? " sc-fade sc-at-" + p.at : ""; }
     var speedCls = " sc-speed-" + (SPEED[st.speed] ? st.speed : "normal");
     if (click) out.push('<div class="sc-box sc-click' + speedCls + '">');
     else if (watch) {
       out.push('<div class="sc-box sc-play' + speedCls + '">');
       out.push('<p class="sc-watch"><span>&#9654; Watch</span></p>');
     } else out.push('<div class="sc-box">');
-    /* Continue mode: a Continue button before every paragraph after the first, which folds it away until clicked */
-    var shown = 0;
-    ps.forEach(function (p) {
-      if (p.group && !p.group.length) return;
-      var step = "";
-      if (click && !p.lead && shown++) {
-        out.push('<details class="sc-more"><summary>Continue</summary></details>');
-        step = " sc-step";
-      }
-      if (p.group) {
-        out.push('<div class="sc-choices' + fade(p) + step + '">');
-        p.group.forEach(function (o) { out.push('<p class="' + o.cls + '">' + o.html + "</p>"); });
-        out.push("</div>");
-      } else if (p.cls) out.push('<p class="' + p.cls + fade(p) + step + '">' + p.html + "</p>");
-      else out.push(p.html);
+    if (st.head.trim()) out.push('<p class="sc-head">' + fmt(st.head) + "</p>");
+    if (st.portrait.trim()) out.push('<p class="sc-portrait"><img src="' + esc(st.portrait.trim()) + '" alt="' + esc(st.portraitAlt || "Portrait") + '" /></p>');
+
+    /* paragraphs, with each run of reply choices gathered into one group */
+    var seq = [], g = null;
+    st.lines.forEach(function (ln) {
+      if (ln.type === "opt") { if (!g) { g = { opts: [] }; seq.push(g); } g.opts.push(ln); return; }
+      g = null;
+      if (ln.type === "narr" && !ln.text.trim()) return;
+      seq.push(ln);
     });
+
+    seq.forEach(function (it, idx) {
+      var last = idx === seq.length - 1;
+      /* After the story's reply has been picked, Watch mode carries on with Continue buttons. */
+      var stepMode = click || (watch && gated);
+      var cls = "", isStep = false;
+      if (shown++ && stepMode) {
+        out.push('<details class="sc-more' + (gated ? " sc-after" : "") + '"><summary>Continue</summary></details>');
+        cls += " sc-step"; isStep = true;
+      }
+      if (gated) cls += " sc-after";
+      if (watch && !gated) cls += " sc-fade sc-at-" + at(it.opts ? "" : (it.who || "") + " " + it.text);
+      var body = function (text) { return isStep ? wordsHTML(fmt(text), st.speed) : fmt(text); };
+
+      if (!it.opts) {
+        var html;
+        if (it.type === "narr") html = '<p class="sc-narr' + cls + (last ? " sc-last" : "") + '">' + body(it.text) + "</p>";
+        else {
+          var hh = speakerHTML(it.who.trim() || "You", colourOf(it));
+          if (it.diff) hh += '<span class="sc-check">[' + esc(it.diff) + ": " + esc(it.result || "Success") + "]</span> ";
+          html = '<p class="sc-line' + cls + (last ? " sc-last" : "") + '">' + hh + '<span class="sc-dash">–</span> ' + body(it.text) + "</p>";
+        }
+        out.push(html);
+        return;
+      }
+
+      /* a group of reply choices */
+      var pick = null;
+      it.opts.forEach(function (o) { if (o.pick && !pick) pick = o; });
+      var lively = !!pick || it.opts.some(function (o) { return (o.sideText || "").trim(); });
+      out.push('<div class="sc-choices' + cls + '">');
+      it.opts.forEach(function (o, i) {
+        var tag = (o.tag || "").trim();
+        if (tag && tag.charAt(0) !== "[") tag = "[" + tag + "]";
+        var inner = '<span class="sc-num">' + (i + 1) + '.</span> ' + (tag ? '<span class="' + (o.red ? "sc-red" : "sc-white") + '">' + fmt(tag) + "</span> " : "") + fmt(o.text);
+        var oc = "sc-opt" + (o.used ? " sc-used" : "");
+        if (o === pick) {
+          out.push('<details class="sc-pick"><summary class="' + oc + '">' + inner + "</summary></details>");
+        } else if ((o.sideText || "").trim()) {
+          var who = (o.sideWho || "").trim();
+          var ans = who
+            ? '<p class="sc-line sc-answer">' + speakerHTML(who, skillFamily(who) || "white") + '<span class="sc-dash">–</span> ' + fmt(o.sideText) + "</p>"
+            : '<p class="sc-narr sc-answer">' + fmt(o.sideText) + "</p>";
+          out.push('<details class="sc-side"><summary class="' + oc + '">' + inner + "</summary>" + ans + "</details>");
+        } else {
+          var endHere = last && !pick && i === it.opts.length - 1;
+          out.push('<p class="' + oc + (lively ? " sc-dead" : "") + (endHere ? " sc-last" : "") + '">' + inner + "</p>");
+        }
+      });
+      out.push("</div>");
+      if (pick) {
+        gated = true;
+        if (pick.echo) out.push('<p class="sc-line sc-echo sc-after">' + speakerHTML("You", "white") + '<span class="sc-dash">–</span> ' + wordsHTML(fmt(pick.text), st.speed) + "</p>");
+        if (pick.roll) out.push(rollHTML(pick));
+      }
+    });
+    lastPlay = { total: watch ? prevAt : 0, capped: capped };
     out.push("</div>");
     return out.join("\n");
   }
@@ -832,14 +1006,35 @@ textarea.code {
     if (!box) throw new Error("no box");
     var st = { head: "", portrait: "", portraitAlt: "", mode: box.classList.contains("sc-click") ? "click" : box.classList.contains("sc-play") ? "watch" : "", speed: "normal", lines: [] };
     ["slow", "fast"].forEach(function (s) { if (box.classList.contains("sc-speed-" + s)) st.speed = s; });
-    box.querySelectorAll(".sc-head, .sc-portrait, .sc-line, .sc-narr, .sc-opt").forEach(function (el) {
+    var lastOpt = null, lastPick = null;
+    box.querySelectorAll(".sc-head, .sc-portrait, .sc-line, .sc-narr, .sc-opt, .sc-roll").forEach(function (el) {
       var c = el.classList;
       if (c.contains("sc-head")) { st.head = unfmt(el); return; }
+      if (c.contains("sc-echo")) { if (lastPick) lastPick.echo = true; return; }
+      if (c.contains("sc-roll")) {
+        if (!lastPick) return;
+        var dice = el.querySelectorAll(".sc-die");
+        var face = function (d) { var fs = d ? d.querySelectorAll(".sc-f") : []; return fs.length ? DIE.indexOf(fs[fs.length - 1].textContent.trim()) + 1 : 1; };
+        lastPick.roll = true; lastPick.d1 = face(dice[0]) || 1; lastPick.d2 = face(dice[1]) || 1;
+        var bn = el.querySelector(".sc-bonus"); lastPick.bonus = bn ? parseInt(bn.textContent.replace(/\s+/g, ""), 10) || 0 : 0;
+        return;
+      }
+      if (c.contains("sc-answer")) {
+        if (!lastOpt) return;
+        var ac = el.cloneNode(true), an = ac.querySelector(".sc-name");
+        lastOpt.sideWho = an ? unfmt(an) : "";
+        if (an) an.remove();
+        var ad = ac.querySelector(".sc-dash"); if (ad) ad.remove();
+        lastOpt.sideText = unfmt(ac);
+        return;
+      }
       if (c.contains("sc-portrait")) { var img = el.querySelector("img"); if (img) { st.portrait = img.getAttribute("src") || ""; st.portraitAlt = img.getAttribute("alt") || ""; } return; }
       if (c.contains("sc-narr")) { st.lines.push({ type: "narr", text: unfmt(el) }); return; }
       var cl = el.cloneNode(true);
       if (c.contains("sc-opt")) {
         var o = newLine("opt"); o.used = c.contains("sc-used");
+        if (el.closest(".sc-pick")) { o.pick = true; o.echo = false; lastPick = o; }
+        lastOpt = o;
         var num = cl.querySelector(".sc-num"); if (num) num.remove();
         var tg = cl.querySelector(".sc-white, .sc-red");
         if (tg) { o.red = tg.classList.contains("sc-red"); o.tag = unfmt(tg).replace(/^\[|\]$/g, ""); tg.remove(); }
@@ -873,6 +1068,38 @@ textarea.code {
 
   function opt(value, label, sel) { return '<option value="' + esc(value) + '"' + (sel ? " selected" : "") + ">" + esc(label) + "</option>"; }
 
+  function rollText(ln) {
+    var r = rollInfo(ln);
+    if (!r) return "Write the check above as Skill - Difficulty Number (e.g. Logic - Challenging 12) to roll dice.";
+    var why = r.d1 === 6 && r.d2 === 6 ? " (double six always wins)" : r.d1 === 1 && r.d2 === 1 ? " (double one always loses)" : "";
+    return r.skill + ": " + r.d1 + " + " + r.d2 + (r.bonus < 0 ? " - " + (-r.bonus) : " + " + r.bonus) + " = " + r.total + " vs " + r.target + " → " + (r.ok ? "SUCCESS" : "FAILURE") + why;
+  }
+  function pickFields(ln) {
+    var dieSel = function (f) {
+      return '<select data-f="' + f + '">' + [1, 2, 3, 4, 5, 6].map(function (n) { return opt(String(n), DIE[n - 1] + " " + n, +ln[f] === n); }).join("") + "</select>";
+    };
+    var canRoll = !!rollInfo(ln);
+    return '<p class="hint">Readers click this reply to carry on; the others vanish and the lines after this group follow.</p>' +
+      '<div class="ln-checks">' +
+        '<label class="check"><input type="checkbox" data-f="echo"' + (ln.echo ? " checked" : "") + "><span>Repeat it as a YOU line</span></label>" +
+        '<label class="check"><input type="checkbox" data-f="roll"' + (ln.roll ? " checked" : "") + "><span>Roll dice for the check</span></label>" +
+      "</div>" +
+      (ln.roll
+        ? '<div class="ln-dice">' +
+            '<div class="field"><label>Die 1</label>' + dieSel("d1") + "</div>" +
+            '<div class="field"><label>Die 2</label>' + dieSel("d2") + "</div>" +
+            '<div class="field"><label>Skill level</label><input type="number" data-f="bonus" min="-9" max="20" value="' + esc(ln.bonus) + '"></div>' +
+          "</div>" +
+          '<p class="hint roll-res' + (canRoll ? "" : " bad") + '">' + esc(rollText(ln)) + "</p>"
+        : "");
+  }
+  function sideFields(ln) {
+    return '<div class="ln-grid">' +
+        '<div class="field"><label>Answer if clicked: who (optional)</label><input type="text" data-f="sideWho" list="who-list" value="' + esc(ln.sideWho || "") + '" placeholder="Kim Kitsuragi, or empty for narration"></div>' +
+        '<div class="field"><label>Answer if clicked (optional)</label><input type="text" data-f="sideText" value="' + esc(ln.sideText || "") + '" placeholder="Empty: clicking does nothing"></div>' +
+      "</div>";
+  }
+
   function rowHTML(ln, i) {
     var typeSel = '<select class="ln-type" data-f="type" aria-label="Kind of line">' +
       ["line", "narr", "opt"].map(function (t) { return opt(t, TYPE_LABEL[t], ln.type === t); }).join("") + "</select>";
@@ -901,13 +1128,14 @@ textarea.code {
         '<div class="field"><label>Skill check on this reply (optional)</label><input type="text" data-f="tag" value="' + esc(ln.tag) + '" placeholder="e.g. Logic - Challenging 12"></div>' +
         '<div class="ln-checks">' +
           '<label class="check"><input type="checkbox" data-f="red"' + (ln.red ? " checked" : "") + "><span>Red check (one try only)</span></label>" +
-          '<label class="check"><input type="checkbox" data-f="used"' + (ln.used ? " checked" : "") + "><span>Already picked (greyed out)</span></label>" +
-        "</div>";
+          '<label class="check"><input type="checkbox" data-f="used"' + (ln.used ? " checked" : "") + "><span>Greyed out (seen before)</span></label>" +
+          '<label class="check"><input type="checkbox" data-f="pick"' + (ln.pick ? " checked" : "") + "><span><b>The story takes this reply</b></span></label>" +
+        "</div>" + (ln.pick ? pickFields(ln) : sideFields(ln));
       ph = "The reply, e.g. \"Who locked it?\"";
     } else {
       ph = "What happens, what you see…";
     }
-    var sw = ln.type === "line" ? SWATCH[colourOf(ln)] : ln.type === "opt" ? "#d9603a" : "";
+    var sw = ln.type === "line" ? SWATCH[colourOf(ln)] : ln.type === "opt" ? (ln.pick ? "#f4f4f5" : "#d9603a") : "";
     return '<div class="ln" data-i="' + i + '"' + (sw ? ' style="--who:' + sw + '"' : "") + ">" +
       '<div class="ln-top"><span class="ln-no">' + (i + 1) + "</span>" + typeSel + tools + "</div>" +
       body +
@@ -932,7 +1160,7 @@ textarea.code {
     $("#replay-btn").hidden = !state.mode;
     $("#speed").disabled = !state.mode;
     var note = $("#play-note");
-    if (click) { note.className = "hint"; note.textContent = "Readers see the first line and a CONTINUE button. Each click unfolds the next line and its words fade in one after another; Speed sets how quickly. The reply choices come last."; }
+    if (click) { note.className = "hint"; note.textContent = "Readers see the first line and a CONTINUE button. Each click unfolds the next line and its words fade in one after another; Speed sets how quickly."; }
     else if (!watch) { note.className = "hint"; note.textContent = ""; }
     else if (lastPlay.capped) { note.className = "hint bad"; note.textContent = "This conversation runs past 2 minutes, so the lines after that all appear at once. Split it into two boxes, or pick a faster speed."; }
     else { note.className = "hint"; note.textContent = "Readers see a Watch button. When they point at the box (or tap it on a phone), the lines fade in one by one and then stay. It plays once per page load. Whole thing: about " + lastPlay.total + " seconds."; }
@@ -940,7 +1168,7 @@ textarea.code {
       ? "This is the real Work Skin. Click Continue to go through it, and press Replay to start again. On AO3 the font is the nearest serif the reader has, so line breaks may land a little differently."
       : watch
       ? "This is the real Work Skin. Point at the box to play it, and press Replay to see it again. On AO3 the font is the nearest serif the reader has, so line breaks may land a little differently."
-      : "This is the real Work Skin. On AO3 the font is the nearest serif the reader has, so line breaks may land a little differently. Point at a reply choice to see it light up.";
+      : "This is the real Work Skin. On AO3 the font is the nearest serif the reader has, so line breaks may land a little differently.";
     save();
   }
   $("#replay-btn").addEventListener("click", function () { preview.innerHTML = ""; preview.innerHTML = codeOut.value; });
@@ -948,6 +1176,8 @@ textarea.code {
   function syncFields() {
     if (typeof state.mode !== "string") state.mode = state.play ? "watch" : "";  /* saved by the older version */
     delete state.play;
+    /* reply choices saved before picks and dice existed get the new fields' defaults */
+    state.lines = state.lines.map(function (l) { return l.type === "opt" ? Object.assign(newLine("opt"), l) : l; });
     if (!SPEED[state.speed]) state.speed = "normal";
     $("#head").value = state.head;
     $("#portrait").value = state.portrait;
@@ -963,6 +1193,18 @@ textarea.code {
     var ln = state.lines[+row.dataset.i], f = e.target.dataset.f;
     if (!f || f === "type") return;
     ln[f] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+    if (f === "d1" || f === "d2" || f === "bonus") ln[f] = parseInt(e.target.value, 10) || (f === "bonus" ? 0 : 1);
+    if (f === "pick") {
+      /* only one reply per group can be the story's */
+      var i0 = +row.dataset.i;
+      if (ln.pick) [-1, 1].forEach(function (dir) {
+        for (var j = i0 + dir; j >= 0 && j < state.lines.length && state.lines[j].type === "opt"; j += dir) state.lines[j].pick = false;
+      });
+      renderEditor(); render(); return;
+    }
+    if (f === "roll") { renderEditor(); render(); return; }
+    var rr = row.querySelector(".roll-res");
+    if (rr && (f === "d1" || f === "d2" || f === "bonus" || f === "tag")) { rr.textContent = rollText(ln); rr.classList.toggle("bad", !rollInfo(ln)); }
     if (f === "who" || f === "color") {
       row.style.setProperty("--who", SWATCH[colourOf(ln)]);
       var autoOpt = row.querySelector('[data-f="color"] option[value="auto"]');

@@ -312,6 +312,7 @@
   color: #f6ece6;
   font-size: 0.8em;
   text-transform: uppercase;
+  font-weight: normal;
   letter-spacing: 0.16em;
   text-indent: 0;
   cursor: pointer;
@@ -333,6 +334,7 @@
 .sc-more:not([open]) + .sc-step {
   max-height: 0;
   opacity: 0;
+  visibility: hidden;               /* can't be clicked or tabbed to while folded */
   margin-top: 0;
   margin-bottom: 0;
   padding-top: 0;
@@ -377,3 +379,111 @@
 .sc-d109 { transition-delay: 5.45s; }  .sc-d110 { transition-delay: 5.50s; }  .sc-d111 { transition-delay: 5.55s; }  .sc-d112 { transition-delay: 5.60s; }
 .sc-d113 { transition-delay: 5.65s; }  .sc-d114 { transition-delay: 5.70s; }  .sc-d115 { transition-delay: 5.75s; }  .sc-d116 { transition-delay: 5.80s; }
 .sc-d117 { transition-delay: 5.85s; }  .sc-d118 { transition-delay: 5.90s; }  .sc-d119 { transition-delay: 5.95s; }  .sc-d120 { transition-delay: 6.00s; }
+
+
+/* =====================================================================
+   8. CLICKABLE REPLIES AND DICE
+   The reply the story takes is a <details class="sc-pick">; replies
+   with a short answer of their own are <details class="sc-side">;
+   anything else stays a plain <p class="sc-opt sc-dead">.
+   <div class="sc-choices">
+   <details class="sc-side"><summary class="sc-opt"><span class="sc-num">1.</span> "Who has the key?"</summary>
+   <p class="sc-line sc-answer"><span class="sc-name">Kim Kitsuragi</span> <span class="sc-dash">–</span> Nobody, I'd guess.</p>
+   </details>
+   <details class="sc-pick"><summary class="sc-opt"><span class="sc-num">2.</span> Kick the door in.</summary></details>
+   </div>
+   <p class="sc-line sc-echo sc-after">YOU – Kick the door in.</p>
+   <p class="sc-roll sc-after">...the dice...</p>
+   Everything after a reply list gets "sc-after" and stays folded away
+   until the story's reply is clicked. Then the list disappears and the
+   conversation carries on from there.
+
+   These rules use ":has()", which every current browser understands.
+   In one that doesn't, nothing gets hidden and the whole conversation
+   simply shows.
+
+   (Timings in this section use the long names, transition-property and
+   transition-duration, so they don't undo the sc-dN delays above.)
+   ===================================================================== */
+
+/* Clickable replies look like the others. */
+.sc-box summary.sc-opt { display: block; list-style: none; margin-top: 0; font-size: 1em; font-weight: normal; }
+.sc-box summary.sc-opt::-webkit-details-marker { display: none; }
+.sc-pick, .sc-side { display: block; margin: 0; padding: 0; }
+
+/* Replies that do nothing when clicked don't light up. */
+.sc-box .sc-opt.sc-dead { cursor: default; }
+.sc-box .sc-opt.sc-dead:not(.sc-used):hover { color: #d9603a; }
+
+/* A side answer: the reply greys out and its answer shows underneath. */
+.sc-box .sc-side[open] > summary { color: #7a7a80; }
+.sc-box .sc-answer { margin: 0.1em 0 0.7em 1.4em; }
+
+/* Once the story's reply is clicked, the list goes away... */
+.sc-choices:has(> .sc-pick[open]) { display: none; }
+
+/* ...and what comes after it unfolds. */
+.sc-after {
+  max-height: 60em;
+  overflow: hidden;
+  transition-property: max-height, opacity;
+  transition-duration: 0.6s, 0.4s;
+}
+.sc-choices:not(:has(> .sc-pick[open])) ~ .sc-after {
+  max-height: 0;
+  opacity: 0;
+  visibility: hidden;               /* can't be clicked or tabbed to while folded */
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-top-width: 0;
+}
+.sc-choices:not(:has(> .sc-pick[open])) ~ .sc-after .sc-w { opacity: 0; }
+
+/* The dice roll line. */
+.sc-box .sc-roll { text-indent: 0; padding-left: 0; }
+
+/* Each die is a stack of faces in the same spot. Every face shows up a
+   moment after the one before and covers it, so the die seems to
+   tumble; the last face in the stack is the one it lands on. */
+.sc-die {
+  display: inline-block;
+  position: relative;
+  width: 1em;
+  height: 1em;
+  margin: 0 0.12em;
+  font-size: 1.6em;
+  line-height: 1;
+  vertical-align: -0.2em;
+}
+.sc-f {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1em;
+  height: 1em;
+  background: #f2f2f2;
+  color: #111111;
+  border-radius: 0.12em;
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", "DejaVu Sans", sans-serif;
+  line-height: 1;
+  text-align: center;
+  text-indent: 0;
+  transition-property: opacity;
+  transition-duration: 0.05s;
+}
+.sc-choices:not(:has(> .sc-pick[open])) ~ .sc-after .sc-f { opacity: 0; }
+.sc-more:not([open]) + .sc-step .sc-f { opacity: 0; }
+
+/* The sum and the verdict, each kept on one line. */
+.sc-sum { color: #a1a1aa; white-space: nowrap; }
+.sc-res {
+  margin-left: 0.3em;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.sc-ok { color: #8fd16a; }
+.sc-bad { color: #e23b3b; }
