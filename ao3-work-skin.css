@@ -186,3 +186,91 @@
 
 /* The last line in the box doesn't need space under it. */
 .sc-box .sc-last { margin-bottom: 0; }
+
+/* =====================================================================
+   6. PLAY MODE (lines fade in one by one, like Speech Cabinet's Watch)
+   Add "sc-play" to the box, give every line "sc-fade" plus "sc-at-N"
+   (N = how many seconds after the reader points at or taps the box it
+   appears), and put a Watch button first:
+   <div class="sc-box sc-play">
+   <p class="sc-watch"><span>&#9654; Watch</span></p>
+   <p class="sc-line sc-fade sc-at-2">...</p>
+
+   AO3 doesn't allow JavaScript or CSS animations, so this uses
+   "transitions", which start when the reader's pointer enters the box
+   (on phones: when they tap it). The trick that keeps lines visible
+   afterwards: going back to hidden waits 100000 seconds (about 28
+   hours), so once a line has appeared it stays.
+   The builder works out the N numbers for you; 1 to 120 are available.
+   ===================================================================== */
+.sc-play { position: relative; cursor: pointer; }
+
+/* Hidden at first. */
+.sc-play .sc-fade {
+  opacity: 0;
+  transition: opacity 0s linear 100000s;
+}
+/* Fading in once the box is pointed at or tapped. */
+.sc-play:hover .sc-fade {
+  opacity: 1;
+  transition: opacity 0.9s ease-in 0s;
+}
+
+/* The Watch button in the middle of the box, a white pill like the site's. */
+.sc-box .sc-watch {
+  position: absolute;
+  top: 42%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  text-indent: 0;
+  transition: opacity 0s linear 100000s;
+}
+.sc-watch span {
+  display: inline-block;
+  padding: 0.35em 1.1em;
+  background: #f4f4f5;
+  color: #18181b;
+  border-radius: 0.4em;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  font-size: 0.9em;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0.2em 0.8em rgba(0, 0, 0, 0.6);
+}
+.sc-play:hover .sc-watch {
+  opacity: 0;
+  transition: opacity 0.4s ease-out 0s;
+}
+
+/* When each line starts to appear, in seconds. */
+.sc-play:hover .sc-at-1 { transition-delay: 1s; }  .sc-play:hover .sc-at-2 { transition-delay: 2s; }  .sc-play:hover .sc-at-3 { transition-delay: 3s; }  .sc-play:hover .sc-at-4 { transition-delay: 4s; }
+.sc-play:hover .sc-at-5 { transition-delay: 5s; }  .sc-play:hover .sc-at-6 { transition-delay: 6s; }  .sc-play:hover .sc-at-7 { transition-delay: 7s; }  .sc-play:hover .sc-at-8 { transition-delay: 8s; }
+.sc-play:hover .sc-at-9 { transition-delay: 9s; }  .sc-play:hover .sc-at-10 { transition-delay: 10s; }  .sc-play:hover .sc-at-11 { transition-delay: 11s; }  .sc-play:hover .sc-at-12 { transition-delay: 12s; }
+.sc-play:hover .sc-at-13 { transition-delay: 13s; }  .sc-play:hover .sc-at-14 { transition-delay: 14s; }  .sc-play:hover .sc-at-15 { transition-delay: 15s; }  .sc-play:hover .sc-at-16 { transition-delay: 16s; }
+.sc-play:hover .sc-at-17 { transition-delay: 17s; }  .sc-play:hover .sc-at-18 { transition-delay: 18s; }  .sc-play:hover .sc-at-19 { transition-delay: 19s; }  .sc-play:hover .sc-at-20 { transition-delay: 20s; }
+.sc-play:hover .sc-at-21 { transition-delay: 21s; }  .sc-play:hover .sc-at-22 { transition-delay: 22s; }  .sc-play:hover .sc-at-23 { transition-delay: 23s; }  .sc-play:hover .sc-at-24 { transition-delay: 24s; }
+.sc-play:hover .sc-at-25 { transition-delay: 25s; }  .sc-play:hover .sc-at-26 { transition-delay: 26s; }  .sc-play:hover .sc-at-27 { transition-delay: 27s; }  .sc-play:hover .sc-at-28 { transition-delay: 28s; }
+.sc-play:hover .sc-at-29 { transition-delay: 29s; }  .sc-play:hover .sc-at-30 { transition-delay: 30s; }  .sc-play:hover .sc-at-31 { transition-delay: 31s; }  .sc-play:hover .sc-at-32 { transition-delay: 32s; }
+.sc-play:hover .sc-at-33 { transition-delay: 33s; }  .sc-play:hover .sc-at-34 { transition-delay: 34s; }  .sc-play:hover .sc-at-35 { transition-delay: 35s; }  .sc-play:hover .sc-at-36 { transition-delay: 36s; }
+.sc-play:hover .sc-at-37 { transition-delay: 37s; }  .sc-play:hover .sc-at-38 { transition-delay: 38s; }  .sc-play:hover .sc-at-39 { transition-delay: 39s; }  .sc-play:hover .sc-at-40 { transition-delay: 40s; }
+.sc-play:hover .sc-at-41 { transition-delay: 41s; }  .sc-play:hover .sc-at-42 { transition-delay: 42s; }  .sc-play:hover .sc-at-43 { transition-delay: 43s; }  .sc-play:hover .sc-at-44 { transition-delay: 44s; }
+.sc-play:hover .sc-at-45 { transition-delay: 45s; }  .sc-play:hover .sc-at-46 { transition-delay: 46s; }  .sc-play:hover .sc-at-47 { transition-delay: 47s; }  .sc-play:hover .sc-at-48 { transition-delay: 48s; }
+.sc-play:hover .sc-at-49 { transition-delay: 49s; }  .sc-play:hover .sc-at-50 { transition-delay: 50s; }  .sc-play:hover .sc-at-51 { transition-delay: 51s; }  .sc-play:hover .sc-at-52 { transition-delay: 52s; }
+.sc-play:hover .sc-at-53 { transition-delay: 53s; }  .sc-play:hover .sc-at-54 { transition-delay: 54s; }  .sc-play:hover .sc-at-55 { transition-delay: 55s; }  .sc-play:hover .sc-at-56 { transition-delay: 56s; }
+.sc-play:hover .sc-at-57 { transition-delay: 57s; }  .sc-play:hover .sc-at-58 { transition-delay: 58s; }  .sc-play:hover .sc-at-59 { transition-delay: 59s; }  .sc-play:hover .sc-at-60 { transition-delay: 60s; }
+.sc-play:hover .sc-at-61 { transition-delay: 61s; }  .sc-play:hover .sc-at-62 { transition-delay: 62s; }  .sc-play:hover .sc-at-63 { transition-delay: 63s; }  .sc-play:hover .sc-at-64 { transition-delay: 64s; }
+.sc-play:hover .sc-at-65 { transition-delay: 65s; }  .sc-play:hover .sc-at-66 { transition-delay: 66s; }  .sc-play:hover .sc-at-67 { transition-delay: 67s; }  .sc-play:hover .sc-at-68 { transition-delay: 68s; }
+.sc-play:hover .sc-at-69 { transition-delay: 69s; }  .sc-play:hover .sc-at-70 { transition-delay: 70s; }  .sc-play:hover .sc-at-71 { transition-delay: 71s; }  .sc-play:hover .sc-at-72 { transition-delay: 72s; }
+.sc-play:hover .sc-at-73 { transition-delay: 73s; }  .sc-play:hover .sc-at-74 { transition-delay: 74s; }  .sc-play:hover .sc-at-75 { transition-delay: 75s; }  .sc-play:hover .sc-at-76 { transition-delay: 76s; }
+.sc-play:hover .sc-at-77 { transition-delay: 77s; }  .sc-play:hover .sc-at-78 { transition-delay: 78s; }  .sc-play:hover .sc-at-79 { transition-delay: 79s; }  .sc-play:hover .sc-at-80 { transition-delay: 80s; }
+.sc-play:hover .sc-at-81 { transition-delay: 81s; }  .sc-play:hover .sc-at-82 { transition-delay: 82s; }  .sc-play:hover .sc-at-83 { transition-delay: 83s; }  .sc-play:hover .sc-at-84 { transition-delay: 84s; }
+.sc-play:hover .sc-at-85 { transition-delay: 85s; }  .sc-play:hover .sc-at-86 { transition-delay: 86s; }  .sc-play:hover .sc-at-87 { transition-delay: 87s; }  .sc-play:hover .sc-at-88 { transition-delay: 88s; }
+.sc-play:hover .sc-at-89 { transition-delay: 89s; }  .sc-play:hover .sc-at-90 { transition-delay: 90s; }  .sc-play:hover .sc-at-91 { transition-delay: 91s; }  .sc-play:hover .sc-at-92 { transition-delay: 92s; }
+.sc-play:hover .sc-at-93 { transition-delay: 93s; }  .sc-play:hover .sc-at-94 { transition-delay: 94s; }  .sc-play:hover .sc-at-95 { transition-delay: 95s; }  .sc-play:hover .sc-at-96 { transition-delay: 96s; }
+.sc-play:hover .sc-at-97 { transition-delay: 97s; }  .sc-play:hover .sc-at-98 { transition-delay: 98s; }  .sc-play:hover .sc-at-99 { transition-delay: 99s; }  .sc-play:hover .sc-at-100 { transition-delay: 100s; }
+.sc-play:hover .sc-at-101 { transition-delay: 101s; }  .sc-play:hover .sc-at-102 { transition-delay: 102s; }  .sc-play:hover .sc-at-103 { transition-delay: 103s; }  .sc-play:hover .sc-at-104 { transition-delay: 104s; }
+.sc-play:hover .sc-at-105 { transition-delay: 105s; }  .sc-play:hover .sc-at-106 { transition-delay: 106s; }  .sc-play:hover .sc-at-107 { transition-delay: 107s; }  .sc-play:hover .sc-at-108 { transition-delay: 108s; }
+.sc-play:hover .sc-at-109 { transition-delay: 109s; }  .sc-play:hover .sc-at-110 { transition-delay: 110s; }  .sc-play:hover .sc-at-111 { transition-delay: 111s; }  .sc-play:hover .sc-at-112 { transition-delay: 112s; }
+.sc-play:hover .sc-at-113 { transition-delay: 113s; }  .sc-play:hover .sc-at-114 { transition-delay: 114s; }  .sc-play:hover .sc-at-115 { transition-delay: 115s; }  .sc-play:hover .sc-at-116 { transition-delay: 116s; }
+.sc-play:hover .sc-at-117 { transition-delay: 117s; }  .sc-play:hover .sc-at-118 { transition-delay: 118s; }  .sc-play:hover .sc-at-119 { transition-delay: 119s; }  .sc-play:hover .sc-at-120 { transition-delay: 120s; }
