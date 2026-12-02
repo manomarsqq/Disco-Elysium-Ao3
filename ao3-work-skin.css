@@ -277,23 +277,28 @@
 
 
 /* =====================================================================
-   7. CONTINUE MODE (the reader clicks Continue for each next line)
-   Add "sc-click" to the box. Everything after the first line goes
-   inside "Continue" boxes, each one holding the next line and the next
-   Continue box:
+   7. CONTINUE MODE (the reader clicks Continue, the next line fades in)
+   Add "sc-click" to the box. Between lines goes a Continue button,
+   and every line after one gets "sc-step":
    <div class="sc-box sc-click">
    <p class="sc-line">first line</p>
-   <details class="sc-more"><summary>Continue</summary>
-   <p class="sc-line">second line</p>
-   <details class="sc-more"><summary>Continue</summary>
-   <p class="sc-line">third line</p>
-   </details>
-   </details>
+   <details class="sc-more"><summary>Continue</summary></details>
+   <p class="sc-line sc-step">second line</p>
+   <details class="sc-more"><summary>Continue</summary></details>
+   <p class="sc-line sc-step">third line</p>
    </div>
    <details> and <summary> are plain HTML that AO3 allows: the summary
-   is the button, and clicking it shows what's inside. The rules below
-   make it look like the game's CONTINUE button and hide each button
-   once it's been clicked.
+   is the button, and clicking it marks the details as "open". A line
+   is folded away (no height, invisible) while the button just before
+   it hasn't been clicked, so clicking unfolds it.
+
+   For the words to come in one after another, each word sits in its
+   own <span class="sc-w sc-dN">, where N says how long it waits
+   (N x 0.05 seconds). The builder does this for you.
+
+   Safety net: every hiding rule here checks the button's open state.
+   If a browser didn't understand that, nothing would be hidden and
+   the whole conversation would simply show.
    ===================================================================== */
 .sc-more { display: block; margin: 0; padding: 0; }
 
@@ -315,5 +320,60 @@
 .sc-more summary::-webkit-details-marker { display: none; }   /* the triangle again, for older Safari */
 .sc-more summary p { display: inline; margin: 0; }              /* in case AO3 wraps the word in a paragraph */
 
-/* Once clicked, the button disappears and the next line takes its place. */
+/* Once clicked, the button disappears. */
 .sc-more[open] > summary { display: none; }
+
+/* A line unfolds and fades in... */
+.sc-step {
+  max-height: 60em;
+  overflow: hidden;
+  transition: max-height 0.6s ease-out, opacity 0.3s ease-out;
+}
+/* ...from this folded state, while the button before it is unclicked. */
+.sc-more:not([open]) + .sc-step {
+  max-height: 0;
+  opacity: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-top-width: 0;
+}
+/* The next button waits until this line has been revealed. */
+.sc-more:not([open]) + .sc-step + .sc-more { display: none; }
+
+/* Word by word. */
+.sc-w { transition: opacity 0.35s ease-out; }
+.sc-more:not([open]) + .sc-step .sc-w { opacity: 0; }
+
+/* How long each word waits, in steps of 0.05 seconds. */
+.sc-d1 { transition-delay: 0.05s; }  .sc-d2 { transition-delay: 0.10s; }  .sc-d3 { transition-delay: 0.15s; }  .sc-d4 { transition-delay: 0.20s; }
+.sc-d5 { transition-delay: 0.25s; }  .sc-d6 { transition-delay: 0.30s; }  .sc-d7 { transition-delay: 0.35s; }  .sc-d8 { transition-delay: 0.40s; }
+.sc-d9 { transition-delay: 0.45s; }  .sc-d10 { transition-delay: 0.50s; }  .sc-d11 { transition-delay: 0.55s; }  .sc-d12 { transition-delay: 0.60s; }
+.sc-d13 { transition-delay: 0.65s; }  .sc-d14 { transition-delay: 0.70s; }  .sc-d15 { transition-delay: 0.75s; }  .sc-d16 { transition-delay: 0.80s; }
+.sc-d17 { transition-delay: 0.85s; }  .sc-d18 { transition-delay: 0.90s; }  .sc-d19 { transition-delay: 0.95s; }  .sc-d20 { transition-delay: 1.00s; }
+.sc-d21 { transition-delay: 1.05s; }  .sc-d22 { transition-delay: 1.10s; }  .sc-d23 { transition-delay: 1.15s; }  .sc-d24 { transition-delay: 1.20s; }
+.sc-d25 { transition-delay: 1.25s; }  .sc-d26 { transition-delay: 1.30s; }  .sc-d27 { transition-delay: 1.35s; }  .sc-d28 { transition-delay: 1.40s; }
+.sc-d29 { transition-delay: 1.45s; }  .sc-d30 { transition-delay: 1.50s; }  .sc-d31 { transition-delay: 1.55s; }  .sc-d32 { transition-delay: 1.60s; }
+.sc-d33 { transition-delay: 1.65s; }  .sc-d34 { transition-delay: 1.70s; }  .sc-d35 { transition-delay: 1.75s; }  .sc-d36 { transition-delay: 1.80s; }
+.sc-d37 { transition-delay: 1.85s; }  .sc-d38 { transition-delay: 1.90s; }  .sc-d39 { transition-delay: 1.95s; }  .sc-d40 { transition-delay: 2.00s; }
+.sc-d41 { transition-delay: 2.05s; }  .sc-d42 { transition-delay: 2.10s; }  .sc-d43 { transition-delay: 2.15s; }  .sc-d44 { transition-delay: 2.20s; }
+.sc-d45 { transition-delay: 2.25s; }  .sc-d46 { transition-delay: 2.30s; }  .sc-d47 { transition-delay: 2.35s; }  .sc-d48 { transition-delay: 2.40s; }
+.sc-d49 { transition-delay: 2.45s; }  .sc-d50 { transition-delay: 2.50s; }  .sc-d51 { transition-delay: 2.55s; }  .sc-d52 { transition-delay: 2.60s; }
+.sc-d53 { transition-delay: 2.65s; }  .sc-d54 { transition-delay: 2.70s; }  .sc-d55 { transition-delay: 2.75s; }  .sc-d56 { transition-delay: 2.80s; }
+.sc-d57 { transition-delay: 2.85s; }  .sc-d58 { transition-delay: 2.90s; }  .sc-d59 { transition-delay: 2.95s; }  .sc-d60 { transition-delay: 3.00s; }
+.sc-d61 { transition-delay: 3.05s; }  .sc-d62 { transition-delay: 3.10s; }  .sc-d63 { transition-delay: 3.15s; }  .sc-d64 { transition-delay: 3.20s; }
+.sc-d65 { transition-delay: 3.25s; }  .sc-d66 { transition-delay: 3.30s; }  .sc-d67 { transition-delay: 3.35s; }  .sc-d68 { transition-delay: 3.40s; }
+.sc-d69 { transition-delay: 3.45s; }  .sc-d70 { transition-delay: 3.50s; }  .sc-d71 { transition-delay: 3.55s; }  .sc-d72 { transition-delay: 3.60s; }
+.sc-d73 { transition-delay: 3.65s; }  .sc-d74 { transition-delay: 3.70s; }  .sc-d75 { transition-delay: 3.75s; }  .sc-d76 { transition-delay: 3.80s; }
+.sc-d77 { transition-delay: 3.85s; }  .sc-d78 { transition-delay: 3.90s; }  .sc-d79 { transition-delay: 3.95s; }  .sc-d80 { transition-delay: 4.00s; }
+.sc-d81 { transition-delay: 4.05s; }  .sc-d82 { transition-delay: 4.10s; }  .sc-d83 { transition-delay: 4.15s; }  .sc-d84 { transition-delay: 4.20s; }
+.sc-d85 { transition-delay: 4.25s; }  .sc-d86 { transition-delay: 4.30s; }  .sc-d87 { transition-delay: 4.35s; }  .sc-d88 { transition-delay: 4.40s; }
+.sc-d89 { transition-delay: 4.45s; }  .sc-d90 { transition-delay: 4.50s; }  .sc-d91 { transition-delay: 4.55s; }  .sc-d92 { transition-delay: 4.60s; }
+.sc-d93 { transition-delay: 4.65s; }  .sc-d94 { transition-delay: 4.70s; }  .sc-d95 { transition-delay: 4.75s; }  .sc-d96 { transition-delay: 4.80s; }
+.sc-d97 { transition-delay: 4.85s; }  .sc-d98 { transition-delay: 4.90s; }  .sc-d99 { transition-delay: 4.95s; }  .sc-d100 { transition-delay: 5.00s; }
+.sc-d101 { transition-delay: 5.05s; }  .sc-d102 { transition-delay: 5.10s; }  .sc-d103 { transition-delay: 5.15s; }  .sc-d104 { transition-delay: 5.20s; }
+.sc-d105 { transition-delay: 5.25s; }  .sc-d106 { transition-delay: 5.30s; }  .sc-d107 { transition-delay: 5.35s; }  .sc-d108 { transition-delay: 5.40s; }
+.sc-d109 { transition-delay: 5.45s; }  .sc-d110 { transition-delay: 5.50s; }  .sc-d111 { transition-delay: 5.55s; }  .sc-d112 { transition-delay: 5.60s; }
+.sc-d113 { transition-delay: 5.65s; }  .sc-d114 { transition-delay: 5.70s; }  .sc-d115 { transition-delay: 5.75s; }  .sc-d116 { transition-delay: 5.80s; }
+.sc-d117 { transition-delay: 5.85s; }  .sc-d118 { transition-delay: 5.90s; }  .sc-d119 { transition-delay: 5.95s; }  .sc-d120 { transition-delay: 6.00s; }
