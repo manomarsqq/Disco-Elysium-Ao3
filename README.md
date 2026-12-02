@@ -1,6 +1,6 @@
 # Speech Cabinet for AO3
 
-Write Disco Elysium-style dialogue for your AO3 fic by clicking and typing, the way [Speech Cabinet](https://speech-cabinet.com) does it, and paste the result into your chapter. No code to write.
+Write Disco Elysium-style dialogue for your AO3 or Fiction.live fic by clicking and typing, the way [Speech Cabinet](https://speech-cabinet.com) does it, and paste the result into your chapter. No code to write. The switch at the top of the builder picks the site.
 
 **Open the builder:** https://manomarsqq.github.io/Disco-Elysium-Ao3/
 
@@ -22,18 +22,32 @@ Write Disco Elysium-style dialogue for your AO3 fic by clicking and typing, the 
 1. **Once per work:** copy the Work Skin (the button in the builder, or `ao3-work-skin.css`), create it under *Dashboard → Skins → My Work Skins → Create Work Skin*, and select it on your work's Edit page.
 2. Write the conversation, press **Copy conversation code**, and paste it into your chapter with the editor in **HTML** mode.
 
+## Using it on Fiction.live
+
+Fiction.live lets stories run scripts, so there the buttons are real: each click changes a story variable and redraws the chapter, and the newest line fades in with a proper animation.
+
+1. **Once per story:** open *Story Settings* and turn on scripting. Then open your story's CSS page (the story's address with `/css` on the end), paste the story CSS (the button in the builder, or `fiction-live.css`) and save.
+2. Switch the builder to **Fiction.live**, write the conversation and press **Copy conversation code**.
+3. In the chapter editor, add a **Scripting Code Block** and paste the code inside it.
+4. Fiction.live shows authors the code instead of the result, so open the chapter in a private window to see what readers see.
+
+Each conversation gets its own variable names, so several can share a story. At the end, a small Replay button starts the conversation over. To edit a conversation later, copy the code back out of the code block and paste it into the builder.
+
 ## Files
 
 | File | What it is |
 | --- | --- |
 | `index.html` | The builder. Everything it needs is inside this one file. |
 | `ao3-work-skin.css` | The AO3 Work Skin, with comments explaining every part. |
+| `fiction-live.css` | The Fiction.live story CSS: sections 1 to 5 of the Work Skin, plus buttons and fade-in animations. |
 | `conversation-template.html` | A hand-written, commented example, for anyone who wants to edit the HTML directly. |
 
-`index.html` carries its own copy of the Work Skin. If you change `ao3-work-skin.css`, paste the new version over the old one inside the `<script type="text/plain" id="skin-css">` block too.
+`index.html` carries its own copy of the Work Skin. If you change `ao3-work-skin.css`, paste the new version over the old one inside the `<script type="text/plain" id="skin-css">` block too. The Fiction.live CSS is built from that block plus the `fl-css` block, so after changing either, copy the story CSS from the builder into `fiction-live.css`.
 
 ## Fonts and pictures
 
 AO3 doesn't let work skins load fonts, so readers see Spectral (Speech Cabinet's font) only if they have it installed; everyone else gets the nearest serif, such as Palatino or Georgia.
 
 AO3 can't store images either, so upload a portrait to an image host and paste the **direct** link (it usually ends in `.png` or `.jpg`).
+
+The box uses the same font list on Fiction.live.

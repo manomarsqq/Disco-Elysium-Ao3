@@ -1,0 +1,369 @@
+/* =====================================================================
+   SPEECH CABINET — Fiction.live story CSS (Disco Elysium-style dialogue)
+
+   HOW TO INSTALL (once per story)
+   1. In your story's menu, open Story Settings and tick the box that
+      turns on scripting. Fiction.live only loads a story's CSS when
+      scripting is on.
+   2. Open your story's CSS page: your story's address with /css on the
+      end, e.g. https://fiction.live/stories/My-Story/AbC123xyz/css
+   3. Paste this whole file there and save.
+
+   Sections 1 to 5 are the same as the AO3 Work Skin. Sections 6 and 7
+   are Fiction.live's own: its scripted buttons, and fading lines in.
+   Every class starts with "sc-" so nothing here touches the rest of
+   the site.
+   ===================================================================== */
+
+/* =====================================================================
+   1. THE BOX
+   The dark panel that holds one conversation. In the HTML it's the
+   outermost <div class="sc-box">. The grey borders on the left and
+   right are the "film strip" edges.
+   ===================================================================== */
+.sc-box {
+  margin: 1.5em auto;
+  max-width: 36em;                  /* never wider than this on big screens */
+  padding: 1.2em 1.4em 1.3em;
+  background: #141414;              /* plain near-black (safety net) */
+  background: linear-gradient(180deg, #1c1b1a 0%, #111112 55%, #0b0b0c 100%);
+  border-left: 0.45em solid #2b2b2c;
+  border-right: 0.45em solid #2b2b2c;
+  box-shadow: 0 0.3em 1em rgba(0, 0, 0, 0.45);
+  color: #d4d4d8;                   /* default text: soft off-white */
+  font-family: Spectral, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-size: 1em;
+  line-height: 1.55;
+  text-align: left;
+}
+
+/* AO3 sometimes slips extra line breaks (<br>) into pasted HTML. This
+   makes them invisible inside the box so they can't break the layout. */
+.sc-box br { display: none; }
+
+/* Every line of the conversation is a paragraph. */
+.sc-box p {
+  margin: 0 0 0.85em;
+  padding: 0;
+}
+
+
+/* =====================================================================
+   2. A SPOKEN LINE
+   <p class="sc-line">
+     <span class="sc-name sc-int">Logic</span>
+     <span class="sc-check">[Challenging: Success]</span>
+     <span class="sc-dash">–</span> The text...
+   </p>
+   The speaker's name hangs out to the left and the rest of the text
+   wraps underneath, indented, like in the game.
+   ===================================================================== */
+.sc-box .sc-line {
+  padding-left: 1.4em;              /* wrapped lines start here... */
+  text-indent: -1.4em;              /* ...and the first line starts 1.4em further left */
+}
+
+/* The speaker's name: capitals, spaced out a little. */
+.sc-name {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.95em;
+  color: #fafafa;                   /* people (and YOU) are white */
+}
+
+/* The four skill families. */
+.sc-int { color: #5cc1d7; }         /* INTELLECT: Logic, Encyclopedia, Rhetoric, Drama, Conceptualization, Visual Calculus */
+.sc-psy { color: #7556cf; }         /* PSYCHE: Volition, Inland Empire, Empathy, Authority, Esprit de Corps, Suggestion */
+.sc-phy { color: #cb476a; }         /* PHYSIQUE: Endurance, Pain Threshold, Physical Instrument, Electrochemistry, Shivers, Half Light */
+.sc-mot { color: #e3b734; }         /* MOTORICS: Hand/Eye Coordination, Perception, Reaction Speed, Savoir Faire, Interfacing, Composure */
+
+/* Extra name colours for your own characters or invented skills. */
+.sc-c-red { color: #e0553f; }
+.sc-c-orange { color: #e8893a; }
+.sc-c-green { color: #82b366; }
+.sc-c-teal { color: #4fb8a5; }
+.sc-c-blue { color: #6f9fe0; }
+.sc-c-pink { color: #e27aa9; }
+.sc-c-grey { color: #9a9aa2; }
+
+/* The grey "[Challenging: Success]" tag after a skill's name. */
+.sc-check { color: #a1a1aa; }
+
+/* The dash between the name and the words. */
+.sc-dash { color: #d4d4d8; }
+
+
+/* =====================================================================
+   3. NARRATION
+   A line with no speaker: what you see, what happens.
+   <p class="sc-narr">The door is cold under your hand.</p>
+   ===================================================================== */
+.sc-box .sc-narr { color: #b9b9bf; }
+
+
+/* =====================================================================
+   4. CHOICES
+   The numbered replies at the bottom of a conversation.
+   <div class="sc-choices">
+     <p class="sc-opt"><span class="sc-num">1.</span> "Who locked it?"</p>
+   </div>
+   ===================================================================== */
+.sc-choices {
+  margin-top: 1.1em;
+  padding-top: 0.9em;
+  border-top: 1px solid #333336;
+}
+.sc-box .sc-opt {
+  margin-bottom: 0.45em;
+  padding-left: 1.4em;              /* same hanging trick as spoken lines */
+  text-indent: -1.4em;
+  color: #d9603a;                   /* the game's orange-red reply colour */
+  cursor: pointer;
+}
+.sc-box .sc-opt:hover { color: #f4f4f5; }  /* lights up white under the mouse */
+.sc-num { display: inline-block; min-width: 1.4em; text-indent: 0; }
+
+/* A reply that's already been picked, greyed out. */
+.sc-box .sc-opt.sc-used { color: #7a7a80; }
+.sc-box .sc-opt.sc-used:hover { color: #a1a1aa; }
+
+/* A skill-check tag inside a reply: [Logic - Challenging 12].
+   sc-white for a white (retryable) check, sc-red for a red (one-shot) one. */
+.sc-white { color: #f0f0f0; }
+.sc-red { color: #e23b3b; }
+
+
+/* =====================================================================
+   5. EXTRAS
+   ===================================================================== */
+
+/* An optional heading at the top: a place, a time.
+   <p class="sc-head">Whirling-in-Rags, 08:13</p> */
+.sc-box .sc-head {
+  margin-bottom: 1em;
+  padding-bottom: 0.5em;
+  border-bottom: 1px solid #333336;
+  color: #8f8f96;
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+
+/* An optional portrait. AO3 can't store pictures, so upload yours to
+   an image host and use the direct link.
+   <p class="sc-portrait"><img src="https://..." alt="Kim Kitsuragi"></p> */
+.sc-box .sc-portrait { margin-bottom: 1em; text-indent: 0; }
+.sc-portrait img {
+  display: block;
+  width: 7.5em;
+  max-width: 45%;
+  height: auto;
+  border: 0.3em solid #2b2b2c;
+  box-shadow: 0 0.2em 0.6em rgba(0, 0, 0, 0.6);
+}
+
+/* Italic stays italic, bold stays bold. */
+.sc-box em, .sc-box i { font-style: italic; }
+.sc-box strong, .sc-box b { font-weight: bold; color: #f4f4f5; }
+
+/* The last line in the box doesn't need space under it. */
+.sc-box .sc-last { margin-bottom: 0; }
+
+/* =====================================================================
+   6. BUTTONS AND DICE
+   Fiction.live draws every scripted button as
+   <fl-ui class="inStoryButton btn">. Inside the box they drop the
+   site's look and take the game's.
+   ===================================================================== */
+.sc-box fl-ui.inStoryButton {
+  display: inline;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+/* A reply the reader can click: the whole line is the button. */
+.sc-box .sc-opt fl-ui.inStoryButton { display: block; }
+
+/* Replies that do nothing when clicked don't light up. */
+.sc-box .sc-opt.sc-dead { cursor: default; }
+.sc-box .sc-opt.sc-dead:not(.sc-used):hover { color: #d9603a; }
+.sc-box .sc-opt.sc-used.sc-dead:hover { color: #7a7a80; }
+
+/* A reply whose answer has been read greys out, with the answer under it. */
+.sc-box .sc-opt.sc-seen, .sc-box .sc-opt.sc-seen:hover { color: #7a7a80; cursor: default; }
+.sc-box .sc-answer { margin: 0.1em 0 0.7em 1.4em; }
+
+/* Continue, at the right like the game's. */
+.sc-box .sc-cont { margin: 0.3em 0 0.85em; text-align: right; text-indent: 0; }
+.sc-box .sc-cont fl-ui.inStoryButton {
+  display: inline-block;
+  padding: 0.4em 1.5em;
+  background: #a8361d;
+  color: #f6ece6;
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+.sc-box .sc-cont fl-ui.inStoryButton:hover { background: #c9482a; }
+
+/* Watch, a white pill like Speech Cabinet's. */
+.sc-box .sc-watch { margin: 1.4em 0; text-align: center; text-indent: 0; }
+.sc-box .sc-watch fl-ui.inStoryButton {
+  display: inline-block;
+  padding: 0.35em 1.1em;
+  background: #f4f4f5;
+  color: #18181b;
+  border-radius: 0.4em;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  font-size: 0.9em;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0.2em 0.8em rgba(0, 0, 0, 0.6);
+}
+
+/* Replay, small and quiet, after the last line. */
+.sc-box .sc-again { margin: 0.8em 0 0; text-align: right; text-indent: 0; }
+.sc-box .sc-again fl-ui.inStoryButton {
+  color: #77777d;
+  font-size: 0.75em;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.sc-box .sc-again fl-ui.inStoryButton:hover { color: #b9b9bf; }
+
+/* The dice roll line. */
+.sc-box .sc-roll { text-indent: 0; padding-left: 0; }
+
+/* Each die is a stack of faces in the same spot. Each face shows up a
+   moment after the one before and covers it, so the die seems to
+   tumble; the last face in the stack is the one it lands on. */
+.sc-die {
+  display: inline-block;
+  position: relative;
+  width: 1em;
+  height: 1em;
+  margin: 0 0.12em;
+  font-size: 1.6em;
+  line-height: 1;
+  vertical-align: -0.2em;
+}
+.sc-f {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1em;
+  height: 1em;
+  background: #f2f2f2;
+  color: #111111;
+  border-radius: 0.12em;
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", "DejaVu Sans", sans-serif;
+  line-height: 1;
+  text-align: center;
+  text-indent: 0;
+}
+
+/* The sum and the verdict, each kept on one line. */
+.sc-sum { color: #a1a1aa; white-space: nowrap; }
+.sc-res {
+  margin-left: 0.3em;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.sc-ok { color: #8fd16a; }
+.sc-bad { color: #e23b3b; }
+
+
+/* =====================================================================
+   7. FADING IN
+   Each click redraws the conversation, and the line that just arrived
+   gets "sc-new". Only that one fades in, so the lines above it stay
+   put. Inside it, every word (sc-w) and every dice face (sc-f) waits
+   its turn: sc-dN waits N x 0.05 seconds. In Watch mode the lines
+   wait whole seconds instead: sc-at-N waits N seconds.
+   While a part waits it's hidden too, so a reply can't be clicked
+   before it shows.
+   ===================================================================== */
+@keyframes sc-in {
+  from { opacity: 0; visibility: hidden; }
+  to { opacity: 1; visibility: visible; }
+}
+.sc-new { animation: sc-in 0.5s ease-out both; }
+.sc-new .sc-w { animation: sc-in 0.35s ease-out both; }
+.sc-new .sc-f { animation: sc-in 0.05s linear both; }
+.sc-new.sc-fade { animation-duration: 0.9s; animation-timing-function: ease-in; }
+
+/* How long each word or dice face waits, in steps of 0.05 seconds. */
+.sc-new .sc-d1 { animation-delay: 0.05s; }  .sc-new .sc-d2 { animation-delay: 0.10s; }  .sc-new .sc-d3 { animation-delay: 0.15s; }  .sc-new .sc-d4 { animation-delay: 0.20s; }
+.sc-new .sc-d5 { animation-delay: 0.25s; }  .sc-new .sc-d6 { animation-delay: 0.30s; }  .sc-new .sc-d7 { animation-delay: 0.35s; }  .sc-new .sc-d8 { animation-delay: 0.40s; }
+.sc-new .sc-d9 { animation-delay: 0.45s; }  .sc-new .sc-d10 { animation-delay: 0.50s; }  .sc-new .sc-d11 { animation-delay: 0.55s; }  .sc-new .sc-d12 { animation-delay: 0.60s; }
+.sc-new .sc-d13 { animation-delay: 0.65s; }  .sc-new .sc-d14 { animation-delay: 0.70s; }  .sc-new .sc-d15 { animation-delay: 0.75s; }  .sc-new .sc-d16 { animation-delay: 0.80s; }
+.sc-new .sc-d17 { animation-delay: 0.85s; }  .sc-new .sc-d18 { animation-delay: 0.90s; }  .sc-new .sc-d19 { animation-delay: 0.95s; }  .sc-new .sc-d20 { animation-delay: 1.00s; }
+.sc-new .sc-d21 { animation-delay: 1.05s; }  .sc-new .sc-d22 { animation-delay: 1.10s; }  .sc-new .sc-d23 { animation-delay: 1.15s; }  .sc-new .sc-d24 { animation-delay: 1.20s; }
+.sc-new .sc-d25 { animation-delay: 1.25s; }  .sc-new .sc-d26 { animation-delay: 1.30s; }  .sc-new .sc-d27 { animation-delay: 1.35s; }  .sc-new .sc-d28 { animation-delay: 1.40s; }
+.sc-new .sc-d29 { animation-delay: 1.45s; }  .sc-new .sc-d30 { animation-delay: 1.50s; }  .sc-new .sc-d31 { animation-delay: 1.55s; }  .sc-new .sc-d32 { animation-delay: 1.60s; }
+.sc-new .sc-d33 { animation-delay: 1.65s; }  .sc-new .sc-d34 { animation-delay: 1.70s; }  .sc-new .sc-d35 { animation-delay: 1.75s; }  .sc-new .sc-d36 { animation-delay: 1.80s; }
+.sc-new .sc-d37 { animation-delay: 1.85s; }  .sc-new .sc-d38 { animation-delay: 1.90s; }  .sc-new .sc-d39 { animation-delay: 1.95s; }  .sc-new .sc-d40 { animation-delay: 2.00s; }
+.sc-new .sc-d41 { animation-delay: 2.05s; }  .sc-new .sc-d42 { animation-delay: 2.10s; }  .sc-new .sc-d43 { animation-delay: 2.15s; }  .sc-new .sc-d44 { animation-delay: 2.20s; }
+.sc-new .sc-d45 { animation-delay: 2.25s; }  .sc-new .sc-d46 { animation-delay: 2.30s; }  .sc-new .sc-d47 { animation-delay: 2.35s; }  .sc-new .sc-d48 { animation-delay: 2.40s; }
+.sc-new .sc-d49 { animation-delay: 2.45s; }  .sc-new .sc-d50 { animation-delay: 2.50s; }  .sc-new .sc-d51 { animation-delay: 2.55s; }  .sc-new .sc-d52 { animation-delay: 2.60s; }
+.sc-new .sc-d53 { animation-delay: 2.65s; }  .sc-new .sc-d54 { animation-delay: 2.70s; }  .sc-new .sc-d55 { animation-delay: 2.75s; }  .sc-new .sc-d56 { animation-delay: 2.80s; }
+.sc-new .sc-d57 { animation-delay: 2.85s; }  .sc-new .sc-d58 { animation-delay: 2.90s; }  .sc-new .sc-d59 { animation-delay: 2.95s; }  .sc-new .sc-d60 { animation-delay: 3.00s; }
+.sc-new .sc-d61 { animation-delay: 3.05s; }  .sc-new .sc-d62 { animation-delay: 3.10s; }  .sc-new .sc-d63 { animation-delay: 3.15s; }  .sc-new .sc-d64 { animation-delay: 3.20s; }
+.sc-new .sc-d65 { animation-delay: 3.25s; }  .sc-new .sc-d66 { animation-delay: 3.30s; }  .sc-new .sc-d67 { animation-delay: 3.35s; }  .sc-new .sc-d68 { animation-delay: 3.40s; }
+.sc-new .sc-d69 { animation-delay: 3.45s; }  .sc-new .sc-d70 { animation-delay: 3.50s; }  .sc-new .sc-d71 { animation-delay: 3.55s; }  .sc-new .sc-d72 { animation-delay: 3.60s; }
+.sc-new .sc-d73 { animation-delay: 3.65s; }  .sc-new .sc-d74 { animation-delay: 3.70s; }  .sc-new .sc-d75 { animation-delay: 3.75s; }  .sc-new .sc-d76 { animation-delay: 3.80s; }
+.sc-new .sc-d77 { animation-delay: 3.85s; }  .sc-new .sc-d78 { animation-delay: 3.90s; }  .sc-new .sc-d79 { animation-delay: 3.95s; }  .sc-new .sc-d80 { animation-delay: 4.00s; }
+.sc-new .sc-d81 { animation-delay: 4.05s; }  .sc-new .sc-d82 { animation-delay: 4.10s; }  .sc-new .sc-d83 { animation-delay: 4.15s; }  .sc-new .sc-d84 { animation-delay: 4.20s; }
+.sc-new .sc-d85 { animation-delay: 4.25s; }  .sc-new .sc-d86 { animation-delay: 4.30s; }  .sc-new .sc-d87 { animation-delay: 4.35s; }  .sc-new .sc-d88 { animation-delay: 4.40s; }
+.sc-new .sc-d89 { animation-delay: 4.45s; }  .sc-new .sc-d90 { animation-delay: 4.50s; }  .sc-new .sc-d91 { animation-delay: 4.55s; }  .sc-new .sc-d92 { animation-delay: 4.60s; }
+.sc-new .sc-d93 { animation-delay: 4.65s; }  .sc-new .sc-d94 { animation-delay: 4.70s; }  .sc-new .sc-d95 { animation-delay: 4.75s; }  .sc-new .sc-d96 { animation-delay: 4.80s; }
+.sc-new .sc-d97 { animation-delay: 4.85s; }  .sc-new .sc-d98 { animation-delay: 4.90s; }  .sc-new .sc-d99 { animation-delay: 4.95s; }  .sc-new .sc-d100 { animation-delay: 5.00s; }
+.sc-new .sc-d101 { animation-delay: 5.05s; }  .sc-new .sc-d102 { animation-delay: 5.10s; }  .sc-new .sc-d103 { animation-delay: 5.15s; }  .sc-new .sc-d104 { animation-delay: 5.20s; }
+.sc-new .sc-d105 { animation-delay: 5.25s; }  .sc-new .sc-d106 { animation-delay: 5.30s; }  .sc-new .sc-d107 { animation-delay: 5.35s; }  .sc-new .sc-d108 { animation-delay: 5.40s; }
+.sc-new .sc-d109 { animation-delay: 5.45s; }  .sc-new .sc-d110 { animation-delay: 5.50s; }  .sc-new .sc-d111 { animation-delay: 5.55s; }  .sc-new .sc-d112 { animation-delay: 5.60s; }
+.sc-new .sc-d113 { animation-delay: 5.65s; }  .sc-new .sc-d114 { animation-delay: 5.70s; }  .sc-new .sc-d115 { animation-delay: 5.75s; }  .sc-new .sc-d116 { animation-delay: 5.80s; }
+.sc-new .sc-d117 { animation-delay: 5.85s; }  .sc-new .sc-d118 { animation-delay: 5.90s; }  .sc-new .sc-d119 { animation-delay: 5.95s; }  .sc-new .sc-d120 { animation-delay: 6.00s; }
+
+/* Watch mode: when each line starts to appear, in seconds. */
+.sc-new.sc-at-1 { animation-delay: 1s; }  .sc-new.sc-at-2 { animation-delay: 2s; }  .sc-new.sc-at-3 { animation-delay: 3s; }  .sc-new.sc-at-4 { animation-delay: 4s; }
+.sc-new.sc-at-5 { animation-delay: 5s; }  .sc-new.sc-at-6 { animation-delay: 6s; }  .sc-new.sc-at-7 { animation-delay: 7s; }  .sc-new.sc-at-8 { animation-delay: 8s; }
+.sc-new.sc-at-9 { animation-delay: 9s; }  .sc-new.sc-at-10 { animation-delay: 10s; }  .sc-new.sc-at-11 { animation-delay: 11s; }  .sc-new.sc-at-12 { animation-delay: 12s; }
+.sc-new.sc-at-13 { animation-delay: 13s; }  .sc-new.sc-at-14 { animation-delay: 14s; }  .sc-new.sc-at-15 { animation-delay: 15s; }  .sc-new.sc-at-16 { animation-delay: 16s; }
+.sc-new.sc-at-17 { animation-delay: 17s; }  .sc-new.sc-at-18 { animation-delay: 18s; }  .sc-new.sc-at-19 { animation-delay: 19s; }  .sc-new.sc-at-20 { animation-delay: 20s; }
+.sc-new.sc-at-21 { animation-delay: 21s; }  .sc-new.sc-at-22 { animation-delay: 22s; }  .sc-new.sc-at-23 { animation-delay: 23s; }  .sc-new.sc-at-24 { animation-delay: 24s; }
+.sc-new.sc-at-25 { animation-delay: 25s; }  .sc-new.sc-at-26 { animation-delay: 26s; }  .sc-new.sc-at-27 { animation-delay: 27s; }  .sc-new.sc-at-28 { animation-delay: 28s; }
+.sc-new.sc-at-29 { animation-delay: 29s; }  .sc-new.sc-at-30 { animation-delay: 30s; }  .sc-new.sc-at-31 { animation-delay: 31s; }  .sc-new.sc-at-32 { animation-delay: 32s; }
+.sc-new.sc-at-33 { animation-delay: 33s; }  .sc-new.sc-at-34 { animation-delay: 34s; }  .sc-new.sc-at-35 { animation-delay: 35s; }  .sc-new.sc-at-36 { animation-delay: 36s; }
+.sc-new.sc-at-37 { animation-delay: 37s; }  .sc-new.sc-at-38 { animation-delay: 38s; }  .sc-new.sc-at-39 { animation-delay: 39s; }  .sc-new.sc-at-40 { animation-delay: 40s; }
+.sc-new.sc-at-41 { animation-delay: 41s; }  .sc-new.sc-at-42 { animation-delay: 42s; }  .sc-new.sc-at-43 { animation-delay: 43s; }  .sc-new.sc-at-44 { animation-delay: 44s; }
+.sc-new.sc-at-45 { animation-delay: 45s; }  .sc-new.sc-at-46 { animation-delay: 46s; }  .sc-new.sc-at-47 { animation-delay: 47s; }  .sc-new.sc-at-48 { animation-delay: 48s; }
+.sc-new.sc-at-49 { animation-delay: 49s; }  .sc-new.sc-at-50 { animation-delay: 50s; }  .sc-new.sc-at-51 { animation-delay: 51s; }  .sc-new.sc-at-52 { animation-delay: 52s; }
+.sc-new.sc-at-53 { animation-delay: 53s; }  .sc-new.sc-at-54 { animation-delay: 54s; }  .sc-new.sc-at-55 { animation-delay: 55s; }  .sc-new.sc-at-56 { animation-delay: 56s; }
+.sc-new.sc-at-57 { animation-delay: 57s; }  .sc-new.sc-at-58 { animation-delay: 58s; }  .sc-new.sc-at-59 { animation-delay: 59s; }  .sc-new.sc-at-60 { animation-delay: 60s; }
+.sc-new.sc-at-61 { animation-delay: 61s; }  .sc-new.sc-at-62 { animation-delay: 62s; }  .sc-new.sc-at-63 { animation-delay: 63s; }  .sc-new.sc-at-64 { animation-delay: 64s; }
+.sc-new.sc-at-65 { animation-delay: 65s; }  .sc-new.sc-at-66 { animation-delay: 66s; }  .sc-new.sc-at-67 { animation-delay: 67s; }  .sc-new.sc-at-68 { animation-delay: 68s; }
+.sc-new.sc-at-69 { animation-delay: 69s; }  .sc-new.sc-at-70 { animation-delay: 70s; }  .sc-new.sc-at-71 { animation-delay: 71s; }  .sc-new.sc-at-72 { animation-delay: 72s; }
+.sc-new.sc-at-73 { animation-delay: 73s; }  .sc-new.sc-at-74 { animation-delay: 74s; }  .sc-new.sc-at-75 { animation-delay: 75s; }  .sc-new.sc-at-76 { animation-delay: 76s; }
+.sc-new.sc-at-77 { animation-delay: 77s; }  .sc-new.sc-at-78 { animation-delay: 78s; }  .sc-new.sc-at-79 { animation-delay: 79s; }  .sc-new.sc-at-80 { animation-delay: 80s; }
+.sc-new.sc-at-81 { animation-delay: 81s; }  .sc-new.sc-at-82 { animation-delay: 82s; }  .sc-new.sc-at-83 { animation-delay: 83s; }  .sc-new.sc-at-84 { animation-delay: 84s; }
+.sc-new.sc-at-85 { animation-delay: 85s; }  .sc-new.sc-at-86 { animation-delay: 86s; }  .sc-new.sc-at-87 { animation-delay: 87s; }  .sc-new.sc-at-88 { animation-delay: 88s; }
+.sc-new.sc-at-89 { animation-delay: 89s; }  .sc-new.sc-at-90 { animation-delay: 90s; }  .sc-new.sc-at-91 { animation-delay: 91s; }  .sc-new.sc-at-92 { animation-delay: 92s; }
+.sc-new.sc-at-93 { animation-delay: 93s; }  .sc-new.sc-at-94 { animation-delay: 94s; }  .sc-new.sc-at-95 { animation-delay: 95s; }  .sc-new.sc-at-96 { animation-delay: 96s; }
+.sc-new.sc-at-97 { animation-delay: 97s; }  .sc-new.sc-at-98 { animation-delay: 98s; }  .sc-new.sc-at-99 { animation-delay: 99s; }  .sc-new.sc-at-100 { animation-delay: 100s; }
+.sc-new.sc-at-101 { animation-delay: 101s; }  .sc-new.sc-at-102 { animation-delay: 102s; }  .sc-new.sc-at-103 { animation-delay: 103s; }  .sc-new.sc-at-104 { animation-delay: 104s; }
+.sc-new.sc-at-105 { animation-delay: 105s; }  .sc-new.sc-at-106 { animation-delay: 106s; }  .sc-new.sc-at-107 { animation-delay: 107s; }  .sc-new.sc-at-108 { animation-delay: 108s; }
+.sc-new.sc-at-109 { animation-delay: 109s; }  .sc-new.sc-at-110 { animation-delay: 110s; }  .sc-new.sc-at-111 { animation-delay: 111s; }  .sc-new.sc-at-112 { animation-delay: 112s; }
+.sc-new.sc-at-113 { animation-delay: 113s; }  .sc-new.sc-at-114 { animation-delay: 114s; }  .sc-new.sc-at-115 { animation-delay: 115s; }  .sc-new.sc-at-116 { animation-delay: 116s; }
+.sc-new.sc-at-117 { animation-delay: 117s; }  .sc-new.sc-at-118 { animation-delay: 118s; }  .sc-new.sc-at-119 { animation-delay: 119s; }  .sc-new.sc-at-120 { animation-delay: 120s; }
