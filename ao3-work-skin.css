@@ -274,3 +274,46 @@
 .sc-play:hover .sc-at-109 { transition-delay: 109s; }  .sc-play:hover .sc-at-110 { transition-delay: 110s; }  .sc-play:hover .sc-at-111 { transition-delay: 111s; }  .sc-play:hover .sc-at-112 { transition-delay: 112s; }
 .sc-play:hover .sc-at-113 { transition-delay: 113s; }  .sc-play:hover .sc-at-114 { transition-delay: 114s; }  .sc-play:hover .sc-at-115 { transition-delay: 115s; }  .sc-play:hover .sc-at-116 { transition-delay: 116s; }
 .sc-play:hover .sc-at-117 { transition-delay: 117s; }  .sc-play:hover .sc-at-118 { transition-delay: 118s; }  .sc-play:hover .sc-at-119 { transition-delay: 119s; }  .sc-play:hover .sc-at-120 { transition-delay: 120s; }
+
+
+/* =====================================================================
+   7. CONTINUE MODE (the reader clicks Continue for each next line)
+   Add "sc-click" to the box. Everything after the first line goes
+   inside "Continue" boxes, each one holding the next line and the next
+   Continue box:
+   <div class="sc-box sc-click">
+   <p class="sc-line">first line</p>
+   <details class="sc-more"><summary>Continue</summary>
+   <p class="sc-line">second line</p>
+   <details class="sc-more"><summary>Continue</summary>
+   <p class="sc-line">third line</p>
+   </details>
+   </details>
+   </div>
+   <details> and <summary> are plain HTML that AO3 allows: the summary
+   is the button, and clicking it shows what's inside. The rules below
+   make it look like the game's CONTINUE button and hide each button
+   once it's been clicked.
+   ===================================================================== */
+.sc-more { display: block; margin: 0; padding: 0; }
+
+/* The button. */
+.sc-more summary {
+  display: table;                   /* only as wide as its text... */
+  margin: 0.3em 0 0.2em auto;       /* ...and pushed to the right */
+  padding: 0.4em 1.5em;
+  list-style: none;                 /* no little triangle */
+  background: #a8361d;
+  color: #f6ece6;
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  text-indent: 0;
+  cursor: pointer;
+}
+.sc-more summary:hover { background: #c9482a; }
+.sc-more summary::-webkit-details-marker { display: none; }   /* the triangle again, for older Safari */
+.sc-more summary p { display: inline; margin: 0; }              /* in case AO3 wraps the word in a paragraph */
+
+/* Once clicked, the button disappears and the next line takes its place. */
+.sc-more[open] > summary { display: none; }

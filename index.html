@@ -411,6 +411,49 @@ textarea.code {
 .sc-play:hover .sc-at-109 { transition-delay: 109s; }  .sc-play:hover .sc-at-110 { transition-delay: 110s; }  .sc-play:hover .sc-at-111 { transition-delay: 111s; }  .sc-play:hover .sc-at-112 { transition-delay: 112s; }
 .sc-play:hover .sc-at-113 { transition-delay: 113s; }  .sc-play:hover .sc-at-114 { transition-delay: 114s; }  .sc-play:hover .sc-at-115 { transition-delay: 115s; }  .sc-play:hover .sc-at-116 { transition-delay: 116s; }
 .sc-play:hover .sc-at-117 { transition-delay: 117s; }  .sc-play:hover .sc-at-118 { transition-delay: 118s; }  .sc-play:hover .sc-at-119 { transition-delay: 119s; }  .sc-play:hover .sc-at-120 { transition-delay: 120s; }
+
+
+/* =====================================================================
+   7. CONTINUE MODE (the reader clicks Continue for each next line)
+   Add "sc-click" to the box. Everything after the first line goes
+   inside "Continue" boxes, each one holding the next line and the next
+   Continue box:
+   <div class="sc-box sc-click">
+   <p class="sc-line">first line</p>
+   <details class="sc-more"><summary>Continue</summary>
+   <p class="sc-line">second line</p>
+   <details class="sc-more"><summary>Continue</summary>
+   <p class="sc-line">third line</p>
+   </details>
+   </details>
+   </div>
+   <details> and <summary> are plain HTML that AO3 allows: the summary
+   is the button, and clicking it shows what's inside. The rules below
+   make it look like the game's CONTINUE button and hide each button
+   once it's been clicked.
+   ===================================================================== */
+.sc-more { display: block; margin: 0; padding: 0; }
+
+/* The button. */
+.sc-more summary {
+  display: table;                   /* only as wide as its text... */
+  margin: 0.3em 0 0.2em auto;       /* ...and pushed to the right */
+  padding: 0.4em 1.5em;
+  list-style: none;                 /* no little triangle */
+  background: #a8361d;
+  color: #f6ece6;
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  text-indent: 0;
+  cursor: pointer;
+}
+.sc-more summary:hover { background: #c9482a; }
+.sc-more summary::-webkit-details-marker { display: none; }   /* the triangle again, for older Safari */
+.sc-more summary p { display: inline; margin: 0; }              /* in case AO3 wraps the word in a paragraph */
+
+/* Once clicked, the button disappears and the next line takes its place. */
+.sc-more[open] > summary { display: none; }
 </script>
 </head>
 <body>
@@ -456,7 +499,8 @@ textarea.code {
         <div class="field"><label for="play">How the lines appear</label>
           <select id="play">
             <option value="">All at once</option>
-            <option value="1">One by one, like Speech Cabinet's Watch</option>
+            <option value="click">Reader clicks Continue for each line, like the game</option>
+            <option value="watch">Plays by itself when pointed at or tapped, like Speech Cabinet's Watch</option>
           </select>
         </div>
         <div class="field"><label for="speed">Speed</label>
@@ -572,11 +616,11 @@ textarea.code {
     if (type === "opt") return { type: "opt", tag: "", red: false, used: false, text: "" };
     return { type: "line", who: who || "You", color: "auto", diff: "", result: "Success", text: "" };
   }
-  function emptyState() { return { head: "", portrait: "", portraitAlt: "", play: false, speed: "normal", lines: [newLine("line")] }; }
+  function emptyState() { return { head: "", portrait: "", portraitAlt: "", mode: "", speed: "normal", lines: [newLine("line")] }; }
   function exampleState() {
     return {
       head: "Martinaise, the harbour. 09:40",
-      portrait: "", portraitAlt: "", play: true, speed: "normal",
+      portrait: "", portraitAlt: "", mode: "click", speed: "normal",
       lines: [
         { type: "narr", text: "The container door is shut. A padlock the size of a fist hangs from it, wet with sea air." },
         { type: "line", who: "Kim Kitsuragi", color: "auto", diff: "", result: "Success", text: "Locked from the outside. Whoever closed this didn't want it opened in a hurry." },
@@ -613,19 +657,20 @@ textarea.code {
   var SPEED = { slow: 1.4, normal: 1, fast: 0.65 };
   var MAX_AT = 120;
   function readTime(text, speed) {
-    var s = Math.min(7, Math.max(1.6, 1.2 + String(text).length * 0.045));
+    var s = Math.min(4.5, Math.max(1.2, 0.8 + String(text).length * 0.028));
     return s * (SPEED[speed] || 1);
   }
   var lastPlay = { total: 0, capped: false };
 
   function buildHTML(st) {
     var out = [], ps = [];
-    if (st.head.trim()) ps.push({ html: '<p class="sc-head">' + fmt(st.head) + "</p>" });
-    if (st.portrait.trim()) ps.push({ html: '<p class="sc-portrait"><img src="' + esc(st.portrait.trim()) + '" alt="' + esc(st.portraitAlt || "Portrait") + '" /></p>' });
+    var watch = st.mode === "watch", click = st.mode === "click";
+    if (st.head.trim()) ps.push({ lead: true, html: '<p class="sc-head">' + fmt(st.head) + "</p>" });
+    if (st.portrait.trim()) ps.push({ lead: true, html: '<p class="sc-portrait"><img src="' + esc(st.portrait.trim()) + '" alt="' + esc(st.portraitAlt || "Portrait") + '" /></p>' });
     var group = null, n = 0, t = 1, prevAt = 0, capped = false;
     /* gives the next paragraph its start second, then moves the clock on by its reading time */
     function at(text) {
-      if (!st.play) return 0;
+      if (!watch) return 0;
       var a = Math.max(Math.round(t), prevAt + 1);
       if (a > MAX_AT) { a = MAX_AT; capped = true; }
       prevAt = a; t = a + readTime(text, st.speed);
@@ -654,21 +699,28 @@ textarea.code {
     if (last && last.group && last.group.length) last.group[last.group.length - 1].cls += " sc-last";
     else if (last && last.cls) last.cls += " sc-last";
 
-    lastPlay = { total: st.play ? prevAt : 0, capped: capped };
-    function fade(p) { return st.play && p.at ? " sc-fade sc-at-" + p.at : ""; }
-    if (st.play) {
+    lastPlay = { total: watch ? prevAt : 0, capped: capped };
+    function fade(p) { return watch && p.at ? " sc-fade sc-at-" + p.at : ""; }
+    if (click) out.push('<div class="sc-box sc-click">');
+    else if (watch) {
       out.push('<div class="sc-box sc-play sc-speed-' + (SPEED[st.speed] ? st.speed : "normal") + '">');
       out.push('<p class="sc-watch"><span>&#9654; Watch</span></p>');
     } else out.push('<div class="sc-box">');
+    /* Continue mode: every paragraph after the first sits inside its own Continue box, nested */
+    var shown = 0, open = 0;
     ps.forEach(function (p) {
+      if (p.group && !p.group.length) return;
+      if (click && !p.lead) {
+        if (shown++) { out.push('<details class="sc-more"><summary>Continue</summary>'); open++; }
+      }
       if (p.group) {
-        if (!p.group.length) return;
         out.push('<div class="sc-choices' + fade(p) + '">');
         p.group.forEach(function (o) { out.push('<p class="' + o.cls + '">' + o.html + "</p>"); });
         out.push("</div>");
       } else if (p.cls) out.push('<p class="' + p.cls + fade(p) + '">' + p.html + "</p>");
       else out.push(p.html);
     });
+    while (open--) out.push("</details>");
     out.push("</div>");
     return out.join("\n");
   }
@@ -686,7 +738,7 @@ textarea.code {
     var doc = new DOMParser().parseFromString(code, "text/html");
     var box = doc.querySelector(".sc-box");
     if (!box) throw new Error("no box");
-    var st = { head: "", portrait: "", portraitAlt: "", play: box.classList.contains("sc-play"), speed: "normal", lines: [] };
+    var st = { head: "", portrait: "", portraitAlt: "", mode: box.classList.contains("sc-click") ? "click" : box.classList.contains("sc-play") ? "watch" : "", speed: "normal", lines: [] };
     ["slow", "fast"].forEach(function (s) { if (box.classList.contains("sc-speed-" + s)) st.speed = s; });
     box.querySelectorAll(".sc-head, .sc-portrait, .sc-line, .sc-narr, .sc-opt").forEach(function (el) {
       var c = el.classList;
@@ -784,13 +836,17 @@ textarea.code {
     var html = buildHTML(state);
     preview.innerHTML = html;
     codeOut.value = html;
-    $("#replay-btn").hidden = !state.play;
-    $("#speed").disabled = !state.play;
+    var watch = state.mode === "watch", click = state.mode === "click";
+    $("#replay-btn").hidden = !state.mode;
+    $("#speed").disabled = !watch;
     var note = $("#play-note");
-    if (!state.play) { note.className = "hint"; note.textContent = ""; }
+    if (click) { note.className = "hint"; note.textContent = "Readers see the first line and a CONTINUE button. Each click shows the next line, at their own pace, and the reply choices come last."; }
+    else if (!watch) { note.className = "hint"; note.textContent = ""; }
     else if (lastPlay.capped) { note.className = "hint bad"; note.textContent = "This conversation runs past 2 minutes, so the lines after that all appear at once. Split it into two boxes, or pick a faster speed."; }
     else { note.className = "hint"; note.textContent = "Readers see a Watch button. When they point at the box (or tap it on a phone), the lines fade in one by one and then stay. It plays once per page load. Whole thing: about " + lastPlay.total + " seconds."; }
-    $("#preview-note").textContent = state.play
+    $("#preview-note").textContent = click
+      ? "This is the real Work Skin. Click Continue to go through it, and press Replay to start again. On AO3 the font is the nearest serif the reader has, so line breaks may land a little differently."
+      : watch
       ? "This is the real Work Skin. Point at the box to play it, and press Replay to see it again. On AO3 the font is the nearest serif the reader has, so line breaks may land a little differently."
       : "This is the real Work Skin. On AO3 the font is the nearest serif the reader has, so line breaks may land a little differently. Point at a reply choice to see it light up.";
     save();
@@ -798,14 +854,15 @@ textarea.code {
   $("#replay-btn").addEventListener("click", function () { preview.innerHTML = ""; preview.innerHTML = codeOut.value; });
 
   function syncFields() {
-    if (typeof state.play !== "boolean") state.play = false;
+    if (typeof state.mode !== "string") state.mode = state.play ? "watch" : "";  /* saved by the older version */
+    delete state.play;
     if (!SPEED[state.speed]) state.speed = "normal";
     $("#head").value = state.head;
     $("#portrait").value = state.portrait;
-    $("#play").value = state.play ? "1" : "";
+    $("#play").value = state.mode;
     $("#speed").value = state.speed;
   }
-  $("#play").addEventListener("change", function (e) { state.play = !!e.target.value; render(); });
+  $("#play").addEventListener("change", function (e) { state.mode = e.target.value; render(); });
   $("#speed").addEventListener("change", function (e) { state.speed = e.target.value; render(); });
 
   /* Typing: update state and preview without rebuilding the row (keeps the cursor where it is). */
