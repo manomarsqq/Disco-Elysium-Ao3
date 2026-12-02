@@ -1,0 +1,52 @@
+<!--
+  SPEECH CABINET — hand-written example for AO3
+  Needs the Work Skin (ao3-work-skin.css) on your work.
+  Paste everything between the START and END comments into your
+  chapter with the AO3 editor in HTML mode. You can leave the
+  comments out; they're only here to explain.
+-->
+
+<!-- START -->
+<div class="sc-box">
+
+<!-- Optional heading: a place, a time. Delete the line if you don't want one. -->
+<p class="sc-head">Martinaise, the harbour. 09:40</p>
+
+<!-- Optional portrait. Use a DIRECT picture link from an image host. -->
+<!-- <p class="sc-portrait"><img src="https://i.imgur.com/XXXXXXX.png" alt="Kim Kitsuragi" /></p> -->
+
+<!-- Narration: no speaker. -->
+<p class="sc-narr">The container door is shut. A padlock the size of a fist hangs from it, wet with sea air.</p>
+
+<!-- A person speaking. People (and YOU) get plain white names: just "sc-name". -->
+<p class="sc-line"><span class="sc-name">Kim Kitsuragi</span> <span class="sc-dash">–</span> Locked from the outside. Whoever closed this didn't want it opened in a hurry.</p>
+
+<!-- A skill speaking, with a check. The second class picks the colour:
+     sc-int  = Intellect (blue):   Logic, Encyclopedia, Rhetoric, Drama, Conceptualization, Visual Calculus
+     sc-psy  = Psyche (purple):    Volition, Inland Empire, Empathy, Authority, Esprit de Corps, Suggestion
+     sc-phy  = Physique (red):     Endurance, Pain Threshold, Physical Instrument, Electrochemistry, Shivers, Half Light
+     sc-mot  = Motorics (yellow):  Hand/Eye Coordination, Perception, Reaction Speed, Savoir Faire, Interfacing, Composure
+     Extra colours for your own characters: sc-c-red, sc-c-orange, sc-c-green, sc-c-teal, sc-c-blue, sc-c-pink, sc-c-grey -->
+<p class="sc-line"><span class="sc-name sc-int">Logic</span> <span class="sc-check">[Challenging: Success]</span> <span class="sc-dash">–</span> Then why is there a chair wedged against it, <em>on the inside</em>? Think about it.</p>
+
+<!-- A skill speaking without a check: leave the sc-check span out. -->
+<p class="sc-line"><span class="sc-name sc-psy">Inland Empire</span> <span class="sc-dash">–</span> The container is holding its breath. It has been holding it for a very long time.</p>
+
+<p class="sc-line"><span class="sc-name sc-phy">Electrochemistry</span> <span class="sc-check">[Easy: Failure]</span> <span class="sc-dash">–</span> Forget the door. There's a half-finished pack of Astra cigarettes on the ground, and nobody's watching.</p>
+
+<p class="sc-line"><span class="sc-name">You</span> <span class="sc-dash">–</span> Kim. Did you just hear something knock?</p>
+
+<!-- Reply choices. Number them yourself.
+     sc-used   = already picked, greyed out
+     sc-white  = a white check tag (can be retried)
+     sc-red    = a red check tag (one try only)
+     Put sc-last on the very last paragraph in the box so there's no gap under it. -->
+<div class="sc-choices">
+<p class="sc-opt sc-used"><span class="sc-num">1.</span> "Who has the key to this thing?"</p>
+<p class="sc-opt"><span class="sc-num">2.</span> <span class="sc-white">[Physical Instrument - Formidable 12]</span> Kick the door in.</p>
+<p class="sc-opt"><span class="sc-num">3.</span> <span class="sc-red">[Electrochemistry - Medium 10]</span> Pick up the cigarettes first.</p>
+<p class="sc-opt sc-last"><span class="sc-num">4.</span> "Let's come back later." [Leave.]</p>
+</div>
+
+</div>
+<!-- END -->

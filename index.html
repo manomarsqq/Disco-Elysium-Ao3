@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Speech Cabinet for AO3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Workbench: conversation editor on the left, live AO3 preview and code on the right; one column on phones. */
+:root {
+  --bg: #ecebe8;
+  --panel: #ffffff;
+  --panel-2: #f4f3f0;
+  --ink: #1b1a19;
+  --muted: #625f5a;
+  --line: #d8d5cf;
+  --accent: #b5452a;
+  --accent-ink: #ffffff;
+  --ok: #1d7a3b;
+  --bad: #b3261e;
+  --f-body: "Geologica", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e0e0f; --panel: #18181a; --panel-2: #1f1f22; --ink: #ececee; --muted: #a09fa6;
+    --line: #2f2f34; --accent: #e8724f; --accent-ink: #120c0a; --ok: #6fd38e; --bad: #ff8f85;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e0e0f; --panel: #18181a; --panel-2: #1f1f22; --ink: #ececee; --muted: #a09fa6;
+  --line: #2f2f34; --accent: #e8724f; --accent-ink: #120c0a; --ok: #6fd38e; --bad: #ff8f85;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--f-body); }
+.page {
+  max-width: 1320px; margin: 0 auto; padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 16px;
+}
+
+/* ---------- Header ---------- */
+.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+.top h1 { margin: 0; font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -0.01em; }
+.top h1 span { color: var(--accent); }
+.top p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
+.top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Panels ---------- */
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+.panel h2 { margin: 0 0 10px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+.panel h3 { margin: 0 0 8px; font-size: 15px; }
+.step-no {
+  display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink); font-size: 14px; font-weight: 700; flex: none;
+}
+.panel ol { margin: 0 0 12px; padding-left: 20px; }
+.panel ol li { margin-bottom: 2px; }
+.hint { color: var(--muted); font-size: 13.5px; margin: 0; }
+.hint.ok { color: var(--ok); }
+.hint.bad { color: var(--bad); }
+
+/* ---------- Buttons and fields ---------- */
+.btn, .btn-ghost, .btn-small {
+  font: 600 14px/1 var(--f-body); border-radius: 8px; cursor: pointer; padding: 10px 14px;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+}
+.btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn-ghost:hover { border-color: var(--muted); }
+.btn-ghost.danger { color: var(--bad); }
+.btn-small { padding: 7px 10px; font-size: 13px; background: var(--panel-2); color: var(--ink); border-color: var(--line); }
+.btn-small:hover { border-color: var(--muted); }
+.btn:focus-visible, .btn-ghost:focus-visible, .btn-small:focus-visible, .icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.actions, .code-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.status { font-size: 13.5px; color: var(--ok); }
+label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+input[type=text], input[type=url], select, textarea {
+  width: 100%; font: 14px/1.4 var(--f-body); color: var(--ink); background: var(--panel-2);
+  border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+textarea { resize: vertical; }
+.field { display: grid; gap: 3px; min-width: 0; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.check { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: var(--ink); font-size: 13.5px; cursor: pointer; }
+.check input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
+details summary { cursor: pointer; font-weight: 600; font-size: 14px; margin-top: 10px; }
+textarea.code {
+  font: 12.5px/1.45 var(--f-mono); min-height: 170px; margin-top: 10px; white-space: pre; overflow: auto;
+}
+
+/* ---------- Layout ---------- */
+.work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.col-right { display: grid; gap: 16px; position: sticky; top: 12px; }
+@media (max-width: 900px) {
+  .work { grid-template-columns: 1fr; }
+  .col-right { position: static; }
+  .row2 { grid-template-columns: 1fr; }
+}
+
+/* ---------- Line editor ---------- */
+.lines { display: grid; gap: 10px; margin: 10px 0 12px; }
+.ln { border: 1px solid var(--line); border-left: 4px solid var(--who, var(--muted)); border-radius: 9px; padding: 10px; background: var(--panel-2); display: grid; gap: 8px; }
+.ln-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ln-type { width: auto; flex: none; font-weight: 600; font-size: 13px; padding: 5px 7px; }
+.ln-no { font: 500 12px var(--f-mono); color: var(--muted); min-width: 1.6em; }
+.ln-tools { margin-left: auto; display: flex; gap: 4px; }
+.icon-btn {
+  width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 7px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 600 15px/1 var(--f-body); padding: 0;
+}
+.icon-btn:hover { border-color: var(--muted); }
+.icon-btn:disabled { opacity: 0.35; cursor: default; }
+.icon-btn.del:hover { color: var(--bad); border-color: var(--bad); }
+.ln-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; }
+.ln-grid3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.ln-checks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.ln textarea { min-height: 58px; }
+.add-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.empty { border: 1px dashed var(--line); border-radius: 9px; padding: 18px; text-align: center; color: var(--muted); }
+
+/* ---------- Preview ---------- */
+.preview-wrap { background: #050505; border-radius: 10px; padding: 4px 10px; overflow: hidden; }
+.preview-wrap .sc-box { margin: 10px auto; }
+.preview-note { margin-top: 8px; }
+</style>
+
+<!-- The Work Skin, exactly as it goes on AO3. The page reads it from here for the preview and the copy button. -->
+<script type="text/plain" id="skin-css">
+/* =====================================================================
+   SPEECH CABINET — AO3 Work Skin (Disco Elysium-style dialogue)
+
+   HOW TO INSTALL
+   AO3 Dashboard → Skins → My Work Skins → Create Work Skin, paste this
+   whole file, save. Then on your work's Edit page pick it under
+   "Select Work Skin". AO3 quietly adds "#workskin" in front of every
+   rule, so these styles only ever touch your own story.
+
+   HOW TO READ THIS FILE (a 30-second CSS primer)
+   - Anything between slash-star and star-slash, like this text, is a
+     comment. The browser ignores it; it's only here for you.
+   - A rule looks like:   .sc-name { color: red; }
+       .sc-name    = "every element whose class is sc-name"
+                     (in the HTML that's  class="sc-name")
+       { ... }     = the list of looks to give those elements
+       color: red; = one look: a "property" and its "value"
+   - ".sc-box p" (two names with a space) means "a p that sits INSIDE
+     an sc-box". ".sc-opt.sc-used" (no space) means "one element that
+     has BOTH classes".
+   - Every class here starts with "sc-" so it can't clash with AO3's
+     own class names.
+
+   UNITS
+   - em = relative to the current text size, so the whole box grows and
+     shrinks with the reader's chosen font size.
+   - px = a fixed screen pixel. Used only for thin lines.
+
+   FONTS
+   AO3 doesn't let work skins load web fonts, so the list below is a
+   wish list: readers who have Spectral (the font Speech Cabinet uses)
+   get it, everyone else gets the next serif they do have.
+   ===================================================================== */
+
+
+/* =====================================================================
+   1. THE BOX
+   The dark panel that holds one conversation. In the HTML it's the
+   outermost <div class="sc-box">. The grey borders on the left and
+   right are the "film strip" edges.
+   ===================================================================== */
+.sc-box {
+  margin: 1.5em auto;
+  max-width: 36em;                  /* never wider than this on big screens */
+  padding: 1.2em 1.4em 1.3em;
+  background: #141414;              /* plain near-black (safety net) */
+  background: linear-gradient(180deg, #1c1b1a 0%, #111112 55%, #0b0b0c 100%);
+  border-left: 0.45em solid #2b2b2c;
+  border-right: 0.45em solid #2b2b2c;
+  box-shadow: 0 0.3em 1em rgba(0, 0, 0, 0.45);
+  color: #d4d4d8;                   /* default text: soft off-white */
+  font-family: Spectral, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-size: 1em;
+  line-height: 1.55;
+  text-align: left;
+}
+
+/* AO3 sometimes slips extra line breaks (<br>) into pasted HTML. This
+   makes them invisible inside the box so they can't break the layout. */
+.sc-box br { display: none; }
+
+/* Every line of the conversation is a paragraph. */
+.sc-box p {
+  margin: 0 0 0.85em;
+  padding: 0;
+}
+
+
+/* =====================================================================
+   2. A SPOKEN LINE
+   <p class="sc-line">
+     <span class="sc-name sc-int">Logic</span>
+     <span class="sc-check">[Challenging: Success]</span>
+     <span class="sc-dash">–</span> The text...
+   </p>
+   The speaker's name hangs out to the left and the rest of the text
+   wraps underneath, indented, like in the game.
+   ===================================================================== */
+.sc-box .sc-line {
+  padding-left: 1.4em;              /* wrapped lines start here... */
+  text-indent: -1.4em;              /* ...and the first line starts 1.4em further left */
+}
+
+/* The speaker's name: capitals, spaced out a little. */
+.sc-name {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.95em;
+  color: #fafafa;                   /* people (and YOU) are white */
+}
+
+/* The four skill families. */
+.sc-int { color: #5cc1d7; }         /* INTELLECT: Logic, Encyclopedia, Rhetoric, Drama, Conceptualization, Visual Calculus */
+.sc-psy { color: #7556cf; }         /* PSYCHE: Volition, Inland Empire, Empathy, Authority, Esprit de Corps, Suggestion */
+.sc-phy { color: #cb476a; }         /* PHYSIQUE: Endurance, Pain Threshold, Physical Instrument, Electrochemistry, Shivers, Half Light */
+.sc-mot { color: #e3b734; }         /* MOTORICS: Hand/Eye Coordination, Perception, Reaction Speed, Savoir Faire, Interfacing, Composure */
+
+/* Extra name colours for your own characters or invented skills. */
+.sc-c-red { color: #e0553f; }
+.sc-c-orange { color: #e8893a; }
+.sc-c-green { color: #82b366; }
+.sc-c-teal { color: #4fb8a5; }
+.sc-c-blue { color: #6f9fe0; }
+.sc-c-pink { color: #e27aa9; }
+.sc-c-grey { color: #9a9aa2; }
+
+/* The grey "[Challenging: Success]" tag after a skill's name. */
+.sc-check { color: #a1a1aa; }
+
+/* The dash between the name and the words. */
+.sc-dash { color: #d4d4d8; }
+
+
+/* =====================================================================
+   3. NARRATION
+   A line with no speaker: what you see, what happens.
+   <p class="sc-narr">The door is cold under your hand.</p>
+   ===================================================================== */
+.sc-box .sc-narr { color: #b9b9bf; }
+
+
+/* =====================================================================
+   4. CHOICES
+   The numbered replies at the bottom of a conversation.
+   <div class="sc-choices">
+     <p class="sc-opt"><span class="sc-num">1.</span> "Who locked it?"</p>
+   </div>
+   ===================================================================== */
+.sc-choices {
+  margin-top: 1.1em;
+  padding-top: 0.9em;
+  border-top: 1px solid #333336;
+}
+.sc-box .sc-opt {
+  margin-bottom: 0.45em;
+  padding-left: 1.4em;              /* same hanging trick as spoken lines */
+  text-indent: -1.4em;
+  color: #d9603a;                   /* the game's orange-red reply colour */
+  cursor: pointer;
+}
+.sc-box .sc-opt:hover { color: #f4f4f5; }  /* lights up white under the mouse */
+.sc-num { display: inline-block; min-width: 1.4em; text-indent: 0; }
+
+/* A reply that's already been picked, greyed out. */
+.sc-box .sc-opt.sc-used { color: #7a7a80; }
+.sc-box .sc-opt.sc-used:hover { color: #a1a1aa; }
+
+/* A skill-check tag inside a reply: [Logic - Challenging 12].
+   sc-white for a white (retryable) check, sc-red for a red (one-shot) one. */
+.sc-white { color: #f0f0f0; }
+.sc-red { color: #e23b3b; }
+
+
+/* =====================================================================
+   5. EXTRAS
+   ===================================================================== */
+
+/* An optional heading at the top: a place, a time.
+   <p class="sc-head">Whirling-in-Rags, 08:13</p> */
+.sc-box .sc-head {
+  margin-bottom: 1em;
+  padding-bottom: 0.5em;
+  border-bottom: 1px solid #333336;
+  color: #8f8f96;
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+
+/* An optional portrait. AO3 can't store pictures, so upload yours to
+   an image host and use the direct link.
+   <p class="sc-portrait"><img src="https://..." alt="Kim Kitsuragi"></p> */
+.sc-box .sc-portrait { margin-bottom: 1em; text-indent: 0; }
+.sc-portrait img {
+  display: block;
+  width: 7.5em;
+  max-width: 45%;
+  height: auto;
+  border: 0.3em solid #2b2b2c;
+  box-shadow: 0 0.2em 0.6em rgba(0, 0, 0, 0.6);
+}
+
+/* Italic stays italic, bold stays bold. */
+.sc-box em, .sc-box i { font-style: italic; }
+.sc-box strong, .sc-box b { font-weight: bold; color: #f4f4f5; }
+
+/* The last line in the box doesn't need space under it. */
+.sc-box .sc-last { margin-bottom: 0; }
+</script>
+</head>
+<body>
+
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>Speech <span>Cabinet</span> for AO3</h1>
+      <p>Write Disco Elysium-style dialogue, with skill names in their colours and checks in brackets, then paste it into your chapter. No code to write.</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn-ghost" id="example-btn">Load the example</button>
+      <button type="button" class="btn-ghost danger" id="clear-btn">Clear</button>
+    </div>
+  </header>
+
+  <section class="panel" aria-labelledby="skin-h">
+    <h2 id="skin-h"><span class="step-no">1</span> Install the Work Skin (once per work)</h2>
+    <ol>
+      <li>On AO3, go to <b>Dashboard → Skins → My Work Skins → Create Work Skin</b>.</li>
+      <li>Give it any title, paste the Work Skin into the <b>CSS</b> box, and submit.</li>
+      <li>On your fic's <b>Edit</b> page, pick it under <b>Select Work Skin</b> and post.</li>
+    </ol>
+    <div class="actions">
+      <button type="button" class="btn" id="copy-skin">Copy the Work Skin</button>
+      <span class="status" id="skin-status" aria-live="polite"></span>
+    </div>
+    <details>
+      <summary>Show the Work Skin code</summary>
+      <textarea class="code" id="skin-out" readonly spellcheck="false" aria-label="Work Skin CSS"></textarea>
+    </details>
+  </section>
+
+  <div class="work">
+    <section class="panel" aria-labelledby="edit-h">
+      <h2 id="edit-h"><span class="step-no">2</span> Write the conversation</h2>
+      <div class="row2">
+        <div class="field"><label for="head">Heading (optional)</label><input type="text" id="head" placeholder="e.g. Whirling-in-Rags, 08:13"></div>
+        <div class="field"><label for="portrait">Portrait picture link (optional)</label><input type="url" id="portrait" placeholder="https://i.imgur.com/....png"></div>
+      </div>
+      <p class="hint" id="portrait-note" style="margin-top:6px">AO3 can't store pictures: upload one to an image host and paste the direct link (it usually ends in .png or .jpg).</p>
+
+      <div class="lines" id="lines"></div>
+
+      <div class="add-bar">
+        <button type="button" class="btn-small" data-add="line">+ Spoken line</button>
+        <button type="button" class="btn-small" data-add="narr">+ Narration</button>
+        <button type="button" class="btn-small" data-add="opt">+ Reply choice</button>
+      </div>
+      <p class="hint" style="margin-top:10px">Press <b>Enter</b> in a text box to start the next line, <b>Shift+Enter</b> to stay. Write <code>*italics*</code> and <code>**bold**</code> with stars. Skill names pick their colour by themselves; anyone else is white unless you choose a colour.</p>
+
+      <datalist id="who-list"></datalist>
+    </section>
+
+    <div class="col-right">
+      <section class="panel" aria-labelledby="prev-h">
+        <h2 id="prev-h">Live preview</h2>
+        <div class="preview-wrap"><div id="workskin"><div id="preview"></div></div></div>
+        <p class="hint preview-note">This is the real Work Skin. On AO3 the font is the nearest serif the reader has, so line breaks may land a little differently. Point at a reply choice to see it light up.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="code-h">
+        <h2 id="code-h"><span class="step-no">3</span> Copy into your chapter</h2>
+        <ol>
+          <li>In your chapter's editor on AO3, switch to <b>HTML</b> (not Rich Text).</li>
+          <li>Paste the code where you want the conversation, then preview or post.</li>
+        </ol>
+        <div class="code-bar">
+          <button type="button" class="btn" id="copy-code">Copy conversation code</button>
+          <span class="status" id="code-status" aria-live="polite"></span>
+        </div>
+        <textarea class="code" id="code-out" readonly spellcheck="false" aria-label="Conversation code for AO3"></textarea>
+        <details>
+          <summary>Edit a conversation you made before</summary>
+          <p class="hint" style="margin:8px 0">Paste a conversation's code here (for example, copied back out of your chapter's HTML) to keep editing it.</p>
+          <textarea id="load-in" rows="5" spellcheck="false" aria-label="Conversation code to load"></textarea>
+          <div class="code-bar" style="margin-top:8px">
+            <button type="button" class="btn" id="load-btn">Load this conversation</button>
+            <span class="hint" id="load-status" aria-live="polite"></span>
+          </div>
+        </details>
+        <p class="hint" style="margin-top:12px">Your conversation is saved in this browser as you work.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+
+  /* ---------- Reference data ---------- */
+  var SKILLS = {
+    int: ["Logic", "Encyclopedia", "Rhetoric", "Drama", "Conceptualization", "Visual Calculus"],
+    psy: ["Volition", "Inland Empire", "Empathy", "Authority", "Esprit de Corps", "Suggestion"],
+    phy: ["Endurance", "Pain Threshold", "Physical Instrument", "Electrochemistry", "Shivers", "Half Light"],
+    mot: ["Hand/Eye Coordination", "Perception", "Reaction Speed", "Savoir Faire", "Interfacing", "Composure"]
+  };
+  var PEOPLE = ["You", "Kim Kitsuragi", "Cuno", "Cunoesse", "Klaasje", "Evrart Claire", "Joyce Messier", "Titus Hardie", "Garte, the Cafeteria Manager", "Lena, the Cryptozoologist's wife", "Measurehead", "René Arnoux", "Gaston Martin", "Jean Vicquemare", "Judit Minot", "Trant Heidelstam", "Soona, the Programmer", "Ruby, the Instigator", "Dolores Dei", "The Pigs", "Ancient Reptilian Brain", "Limbic System", "Horrific Necktie"];
+  var DIFFS = ["Trivial", "Easy", "Medium", "Challenging", "Formidable", "Legendary", "Heroic", "Godly", "Impossible"];
+  /* key, label, swatch (matches the Work Skin) */
+  var COLOURS = [
+    ["auto", "Automatic", ""], ["white", "White (people)", "#fafafa"],
+    ["int", "Intellect blue", "#5cc1d7"], ["psy", "Psyche purple", "#7556cf"],
+    ["phy", "Physique red", "#cb476a"], ["mot", "Motorics yellow", "#e3b734"],
+    ["c-red", "Red", "#e0553f"], ["c-orange", "Orange", "#e8893a"], ["c-green", "Green", "#82b366"],
+    ["c-teal", "Teal", "#4fb8a5"], ["c-blue", "Blue", "#6f9fe0"], ["c-pink", "Pink", "#e27aa9"], ["c-grey", "Grey", "#9a9aa2"]
+  ];
+  var SWATCH = {}; COLOURS.forEach(function (c) { SWATCH[c[0]] = c[2]; });
+
+  function skillFamily(name) {
+    var n = (name || "").trim().toLowerCase();
+    if (!n) return "";
+    for (var fam in SKILLS) {
+      for (var i = 0; i < SKILLS[fam].length; i++) {
+        var s = SKILLS[fam][i].toLowerCase();
+        /* "Perception (Smell)" and "Perception - Sight" count as Perception */
+        if (n === s || n.indexOf(s + " ") === 0 || n.indexOf(s + "(") === 0) return fam;
+      }
+    }
+    if (n === "half-light") return "phy";
+    if (n === "hand-eye coordination" || n === "hand eye coordination") return "mot";
+    return "";
+  }
+  function colourOf(ln) {
+    if (ln.color && ln.color !== "auto") return ln.color;
+    return skillFamily(ln.who) || "white";
+  }
+
+  (function fillDatalist() {
+    var dl = $("#who-list"), all = [];
+    ["int", "psy", "phy", "mot"].forEach(function (f) { all = all.concat(SKILLS[f]); });
+    all.concat(PEOPLE).forEach(function (n) { var o = document.createElement("option"); o.value = n; dl.appendChild(o); });
+  })();
+
+  /* ---------- State ---------- */
+  function newLine(type, who) {
+    if (type === "narr") return { type: "narr", text: "" };
+    if (type === "opt") return { type: "opt", tag: "", red: false, used: false, text: "" };
+    return { type: "line", who: who || "You", color: "auto", diff: "", result: "Success", text: "" };
+  }
+  function emptyState() { return { head: "", portrait: "", portraitAlt: "", lines: [newLine("line")] }; }
+  function exampleState() {
+    return {
+      head: "Martinaise, the harbour. 09:40",
+      portrait: "", portraitAlt: "",
+      lines: [
+        { type: "narr", text: "The container door is shut. A padlock the size of a fist hangs from it, wet with sea air." },
+        { type: "line", who: "Kim Kitsuragi", color: "auto", diff: "", result: "Success", text: "Locked from the outside. Whoever closed this didn't want it opened in a hurry." },
+        { type: "line", who: "Logic", color: "auto", diff: "Challenging", result: "Success", text: "Then why is there a chair wedged against it, *on the inside*? Think about it." },
+        { type: "line", who: "Inland Empire", color: "auto", diff: "", result: "Success", text: "The container is holding its breath. It has been holding it for a very long time." },
+        { type: "line", who: "Electrochemistry", color: "auto", diff: "Easy", result: "Failure", text: "Forget the door. There's a half-finished pack of Astra cigarettes on the ground, and nobody's watching." },
+        { type: "line", who: "You", color: "auto", diff: "", result: "Success", text: "Kim. Did you just hear something knock?" },
+        { type: "line", who: "Kim Kitsuragi", color: "auto", diff: "", result: "Success", text: "I... yes. Okay. Stand back, detective." },
+        { type: "opt", tag: "", red: false, used: true, text: "\"Who has the key to this thing?\"" },
+        { type: "opt", tag: "Physical Instrument - Formidable 12", red: false, used: false, text: "Kick the door in." },
+        { type: "opt", tag: "Electrochemistry - Medium 10", red: true, used: false, text: "Pick up the cigarettes first." },
+        { type: "opt", tag: "", red: false, used: false, text: "\"Let's come back later.\" [Leave.]" }
+      ]
+    };
+  }
+
+  var KEY = "speech-cabinet-ao3:v1";
+  var state;
+  try { state = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { state = null; }
+  if (!state || !Array.isArray(state.lines)) state = exampleState();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private window: fine */ } }
+
+  /* ---------- HTML for AO3 ---------- */
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function fmt(s) {
+    return esc(String(s).replace(/\s*\n\s*/g, " ").trim())
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*(.+?)\*/g, "<em>$1</em>");
+  }
+  function nameClass(key) { return key === "white" ? "sc-name" : "sc-name sc-" + key; }
+
+  function buildHTML(st) {
+    var out = [], ps = [];
+    if (st.head.trim()) ps.push({ html: '<p class="sc-head">' + fmt(st.head) + "</p>" });
+    if (st.portrait.trim()) ps.push({ html: '<p class="sc-portrait"><img src="' + esc(st.portrait.trim()) + '" alt="' + esc(st.portraitAlt || "Portrait") + '" /></p>' });
+    var group = null, n = 0;
+    st.lines.forEach(function (ln) {
+      if (ln.type === "opt") {
+        if (!group) { group = []; n = 0; ps.push({ group: group }); }
+        n++;
+        var cls = "sc-opt" + (ln.used ? " sc-used" : "");
+        var tag = ln.tag.trim();
+        if (tag && tag.charAt(0) !== "[") tag = "[" + tag + "]";
+        group.push({ cls: cls, html: '<span class="sc-num">' + n + '.</span> ' + (tag ? '<span class="' + (ln.red ? "sc-red" : "sc-white") + '">' + fmt(tag) + "</span> " : "") + fmt(ln.text) });
+        return;
+      }
+      group = null;
+      if (ln.type === "narr") { if (ln.text.trim()) ps.push({ cls: "sc-narr", html: fmt(ln.text) }); return; }
+      var who = ln.who.trim() || "You";
+      var h = '<span class="' + nameClass(colourOf(ln)) + '">' + fmt(who) + "</span> ";
+      if (ln.diff) h += '<span class="sc-check">[' + esc(ln.diff) + ": " + esc(ln.result || "Success") + "]</span> ";
+      h += '<span class="sc-dash">–</span> ' + fmt(ln.text);
+      ps.push({ cls: "sc-line", html: h });
+    });
+    /* mark the very last paragraph so it has no gap under it */
+    var last = ps[ps.length - 1];
+    if (last && last.group && last.group.length) last.group[last.group.length - 1].cls += " sc-last";
+    else if (last && last.cls) last.cls += " sc-last";
+
+    out.push('<div class="sc-box">');
+    ps.forEach(function (p) {
+      if (p.group) {
+        if (!p.group.length) return;
+        out.push('<div class="sc-choices">');
+        p.group.forEach(function (o) { out.push('<p class="' + o.cls + '">' + o.html + "</p>"); });
+        out.push("</div>");
+      } else if (p.cls) out.push('<p class="' + p.cls + '">' + p.html + "</p>");
+      else out.push(p.html);
+    });
+    out.push("</div>");
+    return out.join("\n");
+  }
+
+  /* ---------- Reading code back in ---------- */
+  function unfmt(node) {
+    var h = node.innerHTML
+      .replace(/<\/?(strong|b)>/gi, "**")
+      .replace(/<\/?(em|i)>/gi, "*")
+      .replace(/<br\s*\/?>/gi, " ")
+      .replace(/<[^>]+>/g, "");
+    var t = document.createElement("textarea"); t.innerHTML = h; return t.value.replace(/\s+/g, " ").trim();
+  }
+  function parseHTML(code) {
+    var doc = new DOMParser().parseFromString(code, "text/html");
+    var box = doc.querySelector(".sc-box");
+    if (!box) throw new Error("no box");
+    var st = { head: "", portrait: "", portraitAlt: "", lines: [] };
+    box.querySelectorAll(".sc-head, .sc-portrait, .sc-line, .sc-narr, .sc-opt").forEach(function (el) {
+      var c = el.classList;
+      if (c.contains("sc-head")) { st.head = unfmt(el); return; }
+      if (c.contains("sc-portrait")) { var img = el.querySelector("img"); if (img) { st.portrait = img.getAttribute("src") || ""; st.portraitAlt = img.getAttribute("alt") || ""; } return; }
+      if (c.contains("sc-narr")) { st.lines.push({ type: "narr", text: unfmt(el) }); return; }
+      var cl = el.cloneNode(true);
+      if (c.contains("sc-opt")) {
+        var o = newLine("opt"); o.used = c.contains("sc-used");
+        var num = cl.querySelector(".sc-num"); if (num) num.remove();
+        var tg = cl.querySelector(".sc-white, .sc-red");
+        if (tg) { o.red = tg.classList.contains("sc-red"); o.tag = unfmt(tg).replace(/^\[|\]$/g, ""); tg.remove(); }
+        o.text = unfmt(cl); st.lines.push(o); return;
+      }
+      var ln = newLine("line");
+      var nm = cl.querySelector(".sc-name");
+      if (nm) {
+        ln.who = unfmt(nm);
+        var key = "white";
+        COLOURS.forEach(function (k) { if (k[0] !== "auto" && k[0] !== "white" && nm.classList.contains("sc-" + k[0])) key = k[0]; });
+        ln.color = key === (skillFamily(ln.who) || "white") ? "auto" : key;
+        nm.remove();
+      }
+      var ck = cl.querySelector(".sc-check");
+      if (ck) {
+        var m = unfmt(ck).match(/^\[\s*(.+?)\s*:\s*(.+?)\s*\]$/);
+        if (m) { ln.diff = DIFFS.indexOf(m[1]) >= 0 ? m[1] : ""; ln.result = /fail/i.test(m[2]) ? "Failure" : "Success"; }
+        ck.remove();
+      }
+      var dash = cl.querySelector(".sc-dash"); if (dash) dash.remove();
+      ln.text = unfmt(cl); st.lines.push(ln);
+    });
+    if (!st.lines.length) throw new Error("empty");
+    return st;
+  }
+
+  /* ---------- Editor ---------- */
+  var linesEl = $("#lines");
+  var TYPE_LABEL = { line: "Spoken line", narr: "Narration", opt: "Reply choice" };
+
+  function opt(value, label, sel) { return '<option value="' + esc(value) + '"' + (sel ? " selected" : "") + ">" + esc(label) + "</option>"; }
+
+  function rowHTML(ln, i) {
+    var typeSel = '<select class="ln-type" data-f="type" aria-label="Kind of line">' +
+      ["line", "narr", "opt"].map(function (t) { return opt(t, TYPE_LABEL[t], ln.type === t); }).join("") + "</select>";
+    var tools = '<div class="ln-tools">' +
+      '<button type="button" class="icon-btn" data-act="up" title="Move up" aria-label="Move line ' + (i + 1) + ' up"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
+      '<button type="button" class="icon-btn" data-act="down" title="Move down" aria-label="Move line ' + (i + 1) + ' down"' + (i === state.lines.length - 1 ? " disabled" : "") + ">↓</button>" +
+      '<button type="button" class="icon-btn" data-act="dup" title="Duplicate" aria-label="Duplicate line ' + (i + 1) + '">⧉</button>' +
+      '<button type="button" class="icon-btn del" data-act="del" title="Delete" aria-label="Delete line ' + (i + 1) + '">×</button></div>';
+    var body = "", ph = "";
+    if (ln.type === "line") {
+      body =
+        '<div class="ln-grid">' +
+          '<div class="field"><label>Speaker</label><input type="text" data-f="who" list="who-list" value="' + esc(ln.who) + '" placeholder="You, Logic, Kim Kitsuragi…"></div>' +
+          '<div class="field"><label>Name colour</label><select data-f="color">' + COLOURS.map(function (c) {
+            var lab = c[0] === "auto" ? "Automatic (" + (skillFamily(ln.who) ? "skill colour" : "white") + ")" : c[1];
+            return opt(c[0], lab, ln.color === c[0]);
+          }).join("") + "</select></div>" +
+        "</div>" +
+        '<div class="ln-grid3">' +
+          '<div class="field"><label>Skill check</label><select data-f="diff">' + opt("", "No skill check", !ln.diff) + DIFFS.map(function (d) { return opt(d, d, ln.diff === d); }).join("") + "</select></div>" +
+          '<div class="field"><label>Result</label><select data-f="result"' + (ln.diff ? "" : " disabled") + ">" + opt("Success", "Success", ln.result !== "Failure") + opt("Failure", "Failure", ln.result === "Failure") + "</select></div>" +
+        "</div>";
+      ph = "What they say…";
+    } else if (ln.type === "opt") {
+      body =
+        '<div class="field"><label>Skill check on this reply (optional)</label><input type="text" data-f="tag" value="' + esc(ln.tag) + '" placeholder="e.g. Logic - Challenging 12"></div>' +
+        '<div class="ln-checks">' +
+          '<label class="check"><input type="checkbox" data-f="red"' + (ln.red ? " checked" : "") + "><span>Red check (one try only)</span></label>" +
+          '<label class="check"><input type="checkbox" data-f="used"' + (ln.used ? " checked" : "") + "><span>Already picked (greyed out)</span></label>" +
+        "</div>";
+      ph = "The reply, e.g. \"Who locked it?\"";
+    } else {
+      ph = "What happens, what you see…";
+    }
+    var sw = ln.type === "line" ? SWATCH[colourOf(ln)] : ln.type === "opt" ? "#d9603a" : "";
+    return '<div class="ln" data-i="' + i + '"' + (sw ? ' style="--who:' + sw + '"' : "") + ">" +
+      '<div class="ln-top"><span class="ln-no">' + (i + 1) + "</span>" + typeSel + tools + "</div>" +
+      body +
+      '<div class="field"><label>Text</label><textarea data-f="text" rows="2" placeholder="' + esc(ph) + '">' + esc(ln.text) + "</textarea></div>" +
+      "</div>";
+  }
+
+  function renderEditor(focusIdx) {
+    linesEl.innerHTML = state.lines.length ? state.lines.map(rowHTML).join("") : '<div class="empty">No lines yet. Add one below.</div>';
+    if (focusIdx != null) {
+      var ta = linesEl.querySelector('.ln[data-i="' + focusIdx + '"] textarea');
+      if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+    }
+  }
+
+  var preview = $("#preview"), codeOut = $("#code-out");
+  function render() {
+    var html = buildHTML(state);
+    preview.innerHTML = html;
+    codeOut.value = html;
+    save();
+  }
+
+  function syncFields() {
+    $("#head").value = state.head;
+    $("#portrait").value = state.portrait;
+  }
+
+  /* Typing: update state and preview without rebuilding the row (keeps the cursor where it is). */
+  linesEl.addEventListener("input", function (e) {
+    var row = e.target.closest(".ln"); if (!row) return;
+    var ln = state.lines[+row.dataset.i], f = e.target.dataset.f;
+    if (!f || f === "type") return;
+    ln[f] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+    if (f === "who" || f === "color") {
+      row.style.setProperty("--who", SWATCH[colourOf(ln)]);
+      var autoOpt = row.querySelector('[data-f="color"] option[value="auto"]');
+      if (autoOpt) autoOpt.textContent = "Automatic (" + (skillFamily(ln.who) ? "skill colour" : "white") + ")";
+    }
+    if (f === "diff") { var r = row.querySelector('[data-f="result"]'); if (r) r.disabled = !ln.diff; }
+    render();
+  });
+  linesEl.addEventListener("change", function (e) {
+    if (e.target.dataset.f !== "type") return;
+    var i = +e.target.closest(".ln").dataset.i, old = state.lines[i];
+    var ln = newLine(e.target.value, old.who);
+    ln.text = old.text;
+    state.lines[i] = ln;
+    renderEditor(); render();
+  });
+  linesEl.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]"); if (!b) return;
+    var i = +b.closest(".ln").dataset.i, L = state.lines;
+    if (b.dataset.act === "up" && i > 0) L.splice(i - 1, 0, L.splice(i, 1)[0]);
+    if (b.dataset.act === "down" && i < L.length - 1) L.splice(i + 1, 0, L.splice(i, 1)[0]);
+    if (b.dataset.act === "dup") L.splice(i + 1, 0, JSON.parse(JSON.stringify(L[i])));
+    if (b.dataset.act === "del") L.splice(i, 1);
+    renderEditor(); render();
+    var again = linesEl.querySelector('.ln[data-i="' + Math.min(i, L.length - 1) + '"] [data-act="' + b.dataset.act + '"]');
+    if (again && !again.disabled) again.focus();
+  });
+  /* Enter starts the next line, like Speech Cabinet. */
+  linesEl.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.target.tagName !== "TEXTAREA") return;
+    e.preventDefault();
+    var i = +e.target.closest(".ln").dataset.i;
+    insertAfter(i, nextOf(i));
+  });
+
+  /* Who speaks next by default: the person who spoke before this speaker, so back-and-forth is one keypress. */
+  function nextOf(i) {
+    var cur = state.lines[i];
+    if (cur.type !== "line") return newLine(cur.type);
+    for (var j = i - 1; j >= 0; j--) {
+      var p = state.lines[j];
+      if (p.type === "line" && p.who.trim().toLowerCase() !== cur.who.trim().toLowerCase()) {
+        var n = newLine("line", p.who); n.color = p.color; return n;
+      }
+    }
+    return newLine("line", cur.who.trim().toLowerCase() === "you" ? "" : "You");
+  }
+  function insertAfter(i, ln) { state.lines.splice(i + 1, 0, ln); renderEditor(i + 1); render(); }
+
+  document.querySelectorAll("[data-add]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var t = b.dataset.add, L = state.lines;
+      var ln = t === "line" && L.length ? nextOf(L.length - 1) : newLine(t);
+      if (t === "line" && L.length && L[L.length - 1].type !== "line") ln = newLine("line");
+      insertAfter(L.length - 1, ln);
+    });
+  });
+
+  $("#head").addEventListener("input", function (e) { state.head = e.target.value; render(); });
+  $("#portrait").addEventListener("input", function (e) {
+    state.portrait = e.target.value;
+    var v = e.target.value.trim(), note = $("#portrait-note");
+    if (v && /^https?:\/\/(www\.|m\.)?imgur\.com\//i.test(v)) { note.className = "hint bad"; note.textContent = "That's an Imgur page, not the picture. Right-click the picture, choose “Copy image address”, and paste that (it starts with i.imgur.com)."; }
+    else if (v && !/^https?:\/\//i.test(v)) { note.className = "hint bad"; note.textContent = "The link should start with https://"; }
+    else { note.className = "hint"; note.textContent = "AO3 can't store pictures: upload one to an image host and paste the direct link (it usually ends in .png or .jpg)."; }
+    render();
+  });
+
+  /* ---------- Copy, load, clear ---------- */
+  function flash(el, msg) { el.textContent = msg; clearTimeout(el._t); el._t = setTimeout(function () { el.textContent = ""; }, 2600); }
+  function copy(text, ta, status) {
+    var fallback = function () {
+      if (ta) { ta.focus(); ta.select(); }
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      flash(status, ok ? "Copied." : "Selected: press Ctrl+C (or ⌘C) to copy.");
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { flash(status, "Copied."); }, fallback);
+    else fallback();
+  }
+  var RAW_SKIN = $("#skin-css").textContent.trim() + "\n";
+  $("#skin-out").value = RAW_SKIN;
+  $("#copy-skin").addEventListener("click", function () {
+    var d = $("#skin-out").closest("details"); copy(RAW_SKIN, d.open ? $("#skin-out") : null, $("#skin-status"));
+  });
+  $("#copy-code").addEventListener("click", function () { copy(codeOut.value, codeOut, $("#code-status")); });
+
+  $("#load-btn").addEventListener("click", function () {
+    var st = $("#load-status");
+    try {
+      state = parseHTML($("#load-in").value);
+      syncFields(); renderEditor(); render();
+      st.className = "hint ok"; st.textContent = "Loaded.";
+    } catch (e) {
+      st.className = "hint bad"; st.textContent = "That doesn’t look like a conversation from this page. Paste the whole thing, from <div class=\"sc-box\"> to the last </div>.";
+    }
+  });
+  $("#example-btn").addEventListener("click", function () { state = exampleState(); syncFields(); renderEditor(); render(); });
+  var clearBtn = $("#clear-btn");
+  clearBtn.addEventListener("click", function () {
+    if (clearBtn.dataset.armed) {
+      delete clearBtn.dataset.armed; clearBtn.textContent = "Clear";
+      state = emptyState(); syncFields(); renderEditor(0); render();
+      return;
+    }
+    clearBtn.dataset.armed = "1"; clearBtn.textContent = "Click again to clear";
+    setTimeout(function () { if (clearBtn.dataset.armed) { delete clearBtn.dataset.armed; clearBtn.textContent = "Clear"; } }, 3500);
+  });
+
+  /* ---------- Preview uses the real Work Skin, scoped like AO3 does ---------- */
+  var scoped = RAW_SKIN.replace(/\/\*[\s\S]*?\*\//g, "").replace(/([^{}]+)\{/g, function (m, sels) {
+    return sels.split(",").map(function (x) { return "#workskin " + x.trim(); }).join(", ") + " {";
+  });
+  var style = document.createElement("style"); style.textContent = scoped; document.head.appendChild(style);
+
+  syncFields(); renderEditor(); render();
+})();
+</script>
+
+</body>
+</html>

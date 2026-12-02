@@ -1,0 +1,188 @@
+/* =====================================================================
+   SPEECH CABINET — AO3 Work Skin (Disco Elysium-style dialogue)
+
+   HOW TO INSTALL
+   AO3 Dashboard → Skins → My Work Skins → Create Work Skin, paste this
+   whole file, save. Then on your work's Edit page pick it under
+   "Select Work Skin". AO3 quietly adds "#workskin" in front of every
+   rule, so these styles only ever touch your own story.
+
+   HOW TO READ THIS FILE (a 30-second CSS primer)
+   - Anything between slash-star and star-slash, like this text, is a
+     comment. The browser ignores it; it's only here for you.
+   - A rule looks like:   .sc-name { color: red; }
+       .sc-name    = "every element whose class is sc-name"
+                     (in the HTML that's  class="sc-name")
+       { ... }     = the list of looks to give those elements
+       color: red; = one look: a "property" and its "value"
+   - ".sc-box p" (two names with a space) means "a p that sits INSIDE
+     an sc-box". ".sc-opt.sc-used" (no space) means "one element that
+     has BOTH classes".
+   - Every class here starts with "sc-" so it can't clash with AO3's
+     own class names.
+
+   UNITS
+   - em = relative to the current text size, so the whole box grows and
+     shrinks with the reader's chosen font size.
+   - px = a fixed screen pixel. Used only for thin lines.
+
+   FONTS
+   AO3 doesn't let work skins load web fonts, so the list below is a
+   wish list: readers who have Spectral (the font Speech Cabinet uses)
+   get it, everyone else gets the next serif they do have.
+   ===================================================================== */
+
+
+/* =====================================================================
+   1. THE BOX
+   The dark panel that holds one conversation. In the HTML it's the
+   outermost <div class="sc-box">. The grey borders on the left and
+   right are the "film strip" edges.
+   ===================================================================== */
+.sc-box {
+  margin: 1.5em auto;
+  max-width: 36em;                  /* never wider than this on big screens */
+  padding: 1.2em 1.4em 1.3em;
+  background: #141414;              /* plain near-black (safety net) */
+  background: linear-gradient(180deg, #1c1b1a 0%, #111112 55%, #0b0b0c 100%);
+  border-left: 0.45em solid #2b2b2c;
+  border-right: 0.45em solid #2b2b2c;
+  box-shadow: 0 0.3em 1em rgba(0, 0, 0, 0.45);
+  color: #d4d4d8;                   /* default text: soft off-white */
+  font-family: Spectral, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  font-size: 1em;
+  line-height: 1.55;
+  text-align: left;
+}
+
+/* AO3 sometimes slips extra line breaks (<br>) into pasted HTML. This
+   makes them invisible inside the box so they can't break the layout. */
+.sc-box br { display: none; }
+
+/* Every line of the conversation is a paragraph. */
+.sc-box p {
+  margin: 0 0 0.85em;
+  padding: 0;
+}
+
+
+/* =====================================================================
+   2. A SPOKEN LINE
+   <p class="sc-line">
+     <span class="sc-name sc-int">Logic</span>
+     <span class="sc-check">[Challenging: Success]</span>
+     <span class="sc-dash">–</span> The text...
+   </p>
+   The speaker's name hangs out to the left and the rest of the text
+   wraps underneath, indented, like in the game.
+   ===================================================================== */
+.sc-box .sc-line {
+  padding-left: 1.4em;              /* wrapped lines start here... */
+  text-indent: -1.4em;              /* ...and the first line starts 1.4em further left */
+}
+
+/* The speaker's name: capitals, spaced out a little. */
+.sc-name {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.95em;
+  color: #fafafa;                   /* people (and YOU) are white */
+}
+
+/* The four skill families. */
+.sc-int { color: #5cc1d7; }         /* INTELLECT: Logic, Encyclopedia, Rhetoric, Drama, Conceptualization, Visual Calculus */
+.sc-psy { color: #7556cf; }         /* PSYCHE: Volition, Inland Empire, Empathy, Authority, Esprit de Corps, Suggestion */
+.sc-phy { color: #cb476a; }         /* PHYSIQUE: Endurance, Pain Threshold, Physical Instrument, Electrochemistry, Shivers, Half Light */
+.sc-mot { color: #e3b734; }         /* MOTORICS: Hand/Eye Coordination, Perception, Reaction Speed, Savoir Faire, Interfacing, Composure */
+
+/* Extra name colours for your own characters or invented skills. */
+.sc-c-red { color: #e0553f; }
+.sc-c-orange { color: #e8893a; }
+.sc-c-green { color: #82b366; }
+.sc-c-teal { color: #4fb8a5; }
+.sc-c-blue { color: #6f9fe0; }
+.sc-c-pink { color: #e27aa9; }
+.sc-c-grey { color: #9a9aa2; }
+
+/* The grey "[Challenging: Success]" tag after a skill's name. */
+.sc-check { color: #a1a1aa; }
+
+/* The dash between the name and the words. */
+.sc-dash { color: #d4d4d8; }
+
+
+/* =====================================================================
+   3. NARRATION
+   A line with no speaker: what you see, what happens.
+   <p class="sc-narr">The door is cold under your hand.</p>
+   ===================================================================== */
+.sc-box .sc-narr { color: #b9b9bf; }
+
+
+/* =====================================================================
+   4. CHOICES
+   The numbered replies at the bottom of a conversation.
+   <div class="sc-choices">
+     <p class="sc-opt"><span class="sc-num">1.</span> "Who locked it?"</p>
+   </div>
+   ===================================================================== */
+.sc-choices {
+  margin-top: 1.1em;
+  padding-top: 0.9em;
+  border-top: 1px solid #333336;
+}
+.sc-box .sc-opt {
+  margin-bottom: 0.45em;
+  padding-left: 1.4em;              /* same hanging trick as spoken lines */
+  text-indent: -1.4em;
+  color: #d9603a;                   /* the game's orange-red reply colour */
+  cursor: pointer;
+}
+.sc-box .sc-opt:hover { color: #f4f4f5; }  /* lights up white under the mouse */
+.sc-num { display: inline-block; min-width: 1.4em; text-indent: 0; }
+
+/* A reply that's already been picked, greyed out. */
+.sc-box .sc-opt.sc-used { color: #7a7a80; }
+.sc-box .sc-opt.sc-used:hover { color: #a1a1aa; }
+
+/* A skill-check tag inside a reply: [Logic - Challenging 12].
+   sc-white for a white (retryable) check, sc-red for a red (one-shot) one. */
+.sc-white { color: #f0f0f0; }
+.sc-red { color: #e23b3b; }
+
+
+/* =====================================================================
+   5. EXTRAS
+   ===================================================================== */
+
+/* An optional heading at the top: a place, a time.
+   <p class="sc-head">Whirling-in-Rags, 08:13</p> */
+.sc-box .sc-head {
+  margin-bottom: 1em;
+  padding-bottom: 0.5em;
+  border-bottom: 1px solid #333336;
+  color: #8f8f96;
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+
+/* An optional portrait. AO3 can't store pictures, so upload yours to
+   an image host and use the direct link.
+   <p class="sc-portrait"><img src="https://..." alt="Kim Kitsuragi"></p> */
+.sc-box .sc-portrait { margin-bottom: 1em; text-indent: 0; }
+.sc-portrait img {
+  display: block;
+  width: 7.5em;
+  max-width: 45%;
+  height: auto;
+  border: 0.3em solid #2b2b2c;
+  box-shadow: 0 0.2em 0.6em rgba(0, 0, 0, 0.6);
+}
+
+/* Italic stays italic, bold stays bold. */
+.sc-box em, .sc-box i { font-style: italic; }
+.sc-box strong, .sc-box b { font-weight: bold; color: #f4f4f5; }
+
+/* The last line in the box doesn't need space under it. */
+.sc-box .sc-last { margin-bottom: 0; }
