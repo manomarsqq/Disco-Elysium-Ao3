@@ -9,7 +9,8 @@ Write Disco Elysium-style dialogue for your AO3 or Fiction.live fic by clicking 
 - Skill names come out in their family colours by themselves: Intellect blue, Psyche purple, Physique red, Motorics yellow. "Perception (Smell)" and the like count too.
 - People and YOU are white. Your own characters or invented skills can pick from seven extra colours.
 - Skill checks show as a grey tag after the name: `LOGIC [Challenging: Success] – ...`
-- Narration lines with no speaker, an optional heading (a place, a time) and an optional portrait.
+- Narration lines with no speaker and an optional heading (a place, a time).
+- **Portraits** like in the game: give a character a picture and it shows in a frame on the left whenever they speak. Skills and narration leave the last portrait up. A picture with no name shows from the start. On a phone the frame sits above the lines.
 - Numbered reply choices with white or red check tags. Mark the one **the story takes**: readers click it, the list disappears, it's repeated as a YOU line, and the conversation carries on. The other replies can each have a short **side answer** that opens under them when clicked.
 - **Dice rolls** for checks: you pick both dice and the skill level, so the story decides the result. The dice tumble for about a second, land on your faces, and show the sum against the difficulty with SUCCESS or FAILURE. Double six always succeeds and double one always fails, as in the game.
 - **Continue mode:** readers see one line and a CONTINUE button, like the game. Each click unfolds the next line and its words fade in one after another, at slow, normal or fast speed.
@@ -48,6 +49,6 @@ Each conversation gets its own variable names, so several can share a story. At 
 
 AO3 doesn't let work skins load fonts, so readers see Spectral (Speech Cabinet's font) only if they have it installed; everyone else gets the nearest serif, such as Palatino or Georgia.
 
-AO3 can't store images either, so upload a portrait to an image host and paste the **direct** link (it usually ends in `.png` or `.jpg`).
+AO3 can't store images either, so upload portraits to an image host and paste the **direct** link (it usually ends in `.png` or `.jpg`). Pictures about 4 wide by 5 tall fit the frame best.
 
 The box uses the same font list on Fiction.live.

@@ -134,6 +134,12 @@ textarea.code {
 .ln-dice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .ln textarea { min-height: 58px; }
 .add-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.pics-block { display: grid; gap: 6px; margin-top: 12px; justify-items: start; }
+.pics-block > .hint, .pics { justify-self: stretch; }
+.pics { display: grid; gap: 6px; }
+.pics:empty { display: none; }
+.pic-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto; gap: 6px; align-items: center; }
+@media (max-width: 520px) { .pic-row { grid-template-columns: minmax(0, 1fr) auto; } .pic-row [data-pf="src"] { grid-column: 1; grid-row: 2; } }
 .empty { border: 1px dashed var(--line); border-radius: 9px; padding: 18px; text-align: center; color: var(--muted); }
 
 /* ---------- Preview ---------- */
@@ -335,6 +341,43 @@ textarea.code {
 
 /* The last line in the box doesn't need space under it. */
 .sc-box .sc-last { margin-bottom: 0; }
+
+/* Portraits that follow the speaker, like in the game.
+   <div class="sc-box sc-cast">
+   <div class="sc-stage">
+     <span class="sc-pic"><img src="https://..." alt="Kim Kitsuragi" /></span>
+   </div>
+   <div class="sc-col"> ...the lines... </div>
+   </div>
+   Every portrait sits in the same frame on the left, and a later one
+   covers an earlier one, so the frame shows whoever spoke last. On a
+   narrow screen the lines drop below the frame. */
+.sc-box.sc-cast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.sc-cast > .sc-head { flex: 1 1 100%; }
+.sc-stage {
+  position: relative;
+  flex: 0 0 7.5em;
+  height: 9.4em;
+  margin: 0.2em 1.2em 1em 0;
+}
+.sc-col { flex: 1 1 15em; min-width: 0; }
+.sc-pic {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  background: #0b0b0c;
+  border: 0.3em solid #2b2b2c;
+  box-shadow: 0 0.2em 0.6em rgba(0, 0, 0, 0.6);
+  transition: opacity 0.4s ease-out;
+}
+.sc-pic img { display: block; width: 100%; height: auto; }
 
 /* =====================================================================
    6. PLAY MODE (lines fade in one by one, like Speech Cabinet's Watch)
@@ -636,6 +679,182 @@ textarea.code {
 }
 .sc-ok { color: #8fd16a; }
 .sc-bad { color: #e23b3b; }
+
+/* =====================================================================
+   9. PORTRAITS IN CONTINUE MODE
+   Each Continue button is numbered (sc-m1, sc-m2...) and a portrait
+   that arrives with the line after it gets the same number (sc-p1,
+   sc-p2...). It stays hidden until that button has been clicked.
+   Portraits after the story's reply wait for that reply instead: the
+   reply is sc-g1, sc-g2... and its portraits sc-q1, sc-q2...
+   In Watch mode a portrait fades in with its line (sc-fade sc-at-N),
+   and in "all at once" mode it simply shows (sc-p0).
+   The builder numbers everything for you. These rules use :has(); in
+   a browser that doesn't understand it nothing is hidden, and the
+   frame shows the last portrait.
+   ===================================================================== */
+.sc-cast:not(:has(.sc-m1[open])) .sc-p1 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m2[open])) .sc-p2 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m3[open])) .sc-p3 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m4[open])) .sc-p4 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m5[open])) .sc-p5 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m6[open])) .sc-p6 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m7[open])) .sc-p7 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m8[open])) .sc-p8 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m9[open])) .sc-p9 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m10[open])) .sc-p10 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m11[open])) .sc-p11 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m12[open])) .sc-p12 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m13[open])) .sc-p13 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m14[open])) .sc-p14 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m15[open])) .sc-p15 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m16[open])) .sc-p16 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m17[open])) .sc-p17 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m18[open])) .sc-p18 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m19[open])) .sc-p19 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m20[open])) .sc-p20 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m21[open])) .sc-p21 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m22[open])) .sc-p22 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m23[open])) .sc-p23 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m24[open])) .sc-p24 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m25[open])) .sc-p25 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m26[open])) .sc-p26 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m27[open])) .sc-p27 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m28[open])) .sc-p28 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m29[open])) .sc-p29 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m30[open])) .sc-p30 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m31[open])) .sc-p31 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m32[open])) .sc-p32 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m33[open])) .sc-p33 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m34[open])) .sc-p34 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m35[open])) .sc-p35 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m36[open])) .sc-p36 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m37[open])) .sc-p37 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m38[open])) .sc-p38 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m39[open])) .sc-p39 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m40[open])) .sc-p40 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m41[open])) .sc-p41 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m42[open])) .sc-p42 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m43[open])) .sc-p43 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m44[open])) .sc-p44 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m45[open])) .sc-p45 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m46[open])) .sc-p46 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m47[open])) .sc-p47 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m48[open])) .sc-p48 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m49[open])) .sc-p49 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m50[open])) .sc-p50 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m51[open])) .sc-p51 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m52[open])) .sc-p52 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m53[open])) .sc-p53 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m54[open])) .sc-p54 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m55[open])) .sc-p55 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m56[open])) .sc-p56 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m57[open])) .sc-p57 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m58[open])) .sc-p58 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m59[open])) .sc-p59 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m60[open])) .sc-p60 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m61[open])) .sc-p61 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m62[open])) .sc-p62 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m63[open])) .sc-p63 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m64[open])) .sc-p64 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m65[open])) .sc-p65 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m66[open])) .sc-p66 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m67[open])) .sc-p67 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m68[open])) .sc-p68 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m69[open])) .sc-p69 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m70[open])) .sc-p70 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m71[open])) .sc-p71 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m72[open])) .sc-p72 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m73[open])) .sc-p73 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m74[open])) .sc-p74 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m75[open])) .sc-p75 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m76[open])) .sc-p76 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m77[open])) .sc-p77 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m78[open])) .sc-p78 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m79[open])) .sc-p79 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m80[open])) .sc-p80 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m81[open])) .sc-p81 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m82[open])) .sc-p82 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m83[open])) .sc-p83 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m84[open])) .sc-p84 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m85[open])) .sc-p85 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m86[open])) .sc-p86 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m87[open])) .sc-p87 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m88[open])) .sc-p88 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m89[open])) .sc-p89 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m90[open])) .sc-p90 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m91[open])) .sc-p91 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m92[open])) .sc-p92 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m93[open])) .sc-p93 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m94[open])) .sc-p94 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m95[open])) .sc-p95 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m96[open])) .sc-p96 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m97[open])) .sc-p97 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m98[open])) .sc-p98 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m99[open])) .sc-p99 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m100[open])) .sc-p100 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m101[open])) .sc-p101 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m102[open])) .sc-p102 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m103[open])) .sc-p103 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m104[open])) .sc-p104 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m105[open])) .sc-p105 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m106[open])) .sc-p106 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m107[open])) .sc-p107 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m108[open])) .sc-p108 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m109[open])) .sc-p109 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m110[open])) .sc-p110 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m111[open])) .sc-p111 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m112[open])) .sc-p112 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m113[open])) .sc-p113 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m114[open])) .sc-p114 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m115[open])) .sc-p115 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m116[open])) .sc-p116 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m117[open])) .sc-p117 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m118[open])) .sc-p118 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m119[open])) .sc-p119 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m120[open])) .sc-p120 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m121[open])) .sc-p121 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m122[open])) .sc-p122 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m123[open])) .sc-p123 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m124[open])) .sc-p124 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m125[open])) .sc-p125 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m126[open])) .sc-p126 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m127[open])) .sc-p127 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m128[open])) .sc-p128 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m129[open])) .sc-p129 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m130[open])) .sc-p130 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m131[open])) .sc-p131 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m132[open])) .sc-p132 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m133[open])) .sc-p133 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m134[open])) .sc-p134 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m135[open])) .sc-p135 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m136[open])) .sc-p136 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m137[open])) .sc-p137 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m138[open])) .sc-p138 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m139[open])) .sc-p139 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m140[open])) .sc-p140 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m141[open])) .sc-p141 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m142[open])) .sc-p142 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m143[open])) .sc-p143 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m144[open])) .sc-p144 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m145[open])) .sc-p145 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m146[open])) .sc-p146 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m147[open])) .sc-p147 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m148[open])) .sc-p148 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m149[open])) .sc-p149 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m150[open])) .sc-p150 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g1[open])) .sc-q1 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g2[open])) .sc-q2 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g3[open])) .sc-q3 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g4[open])) .sc-q4 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g5[open])) .sc-q5 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g6[open])) .sc-q6 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g7[open])) .sc-q7 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g8[open])) .sc-q8 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g9[open])) .sc-q9 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g10[open])) .sc-q10 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g11[open])) .sc-q11 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g12[open])) .sc-q12 { opacity: 0; visibility: hidden; }
 </script>
 
 <!-- The Fiction.live story CSS. @@SKIN@@ is filled with sections 1 to 5 of the Work Skin above. -->
@@ -730,6 +949,10 @@ textarea.code {
   letter-spacing: 0.12em;
 }
 .sc-box .sc-again fl-ui.inStoryButton:hover { color: #b9b9bf; }
+
+/* Portraits: Fiction.live opens any picture full-screen when it's
+   clicked; the frame's pictures ignore clicks instead. */
+.sc-box .sc-pic img { pointer-events: none; max-width: none; margin: 0; }
 
 /* The dice roll line. */
 .sc-box .sc-roll { text-indent: 0; padding-left: 0; }
@@ -902,11 +1125,14 @@ textarea.code {
   <div class="work">
     <section class="panel" aria-labelledby="edit-h">
       <h2 id="edit-h"><span class="step-no">2</span> Write the conversation</h2>
-      <div class="row2">
-        <div class="field"><label for="head">Heading (optional)</label><input type="text" id="head" placeholder="e.g. Whirling-in-Rags, 08:13"></div>
-        <div class="field"><label for="portrait">Portrait picture link (optional)</label><input type="url" id="portrait" placeholder="https://i.imgur.com/....png"></div>
+      <div class="field"><label for="head">Heading (optional)</label><input type="text" id="head" placeholder="e.g. Whirling-in-Rags, 08:13"></div>
+      <div class="pics-block">
+        <label>Portraits (optional)</label>
+        <p class="hint">A character's portrait shows in a frame on the left whenever they speak, like in the game. Skills and narration leave the last portrait up. Leave the name empty for a picture that shows from the start.</p>
+        <div class="pics" id="pics"></div>
+        <button type="button" class="btn-small" id="add-pic">+ Portrait</button>
+        <p class="hint" id="portrait-note"></p>
       </div>
-      <p class="hint" id="portrait-note" style="margin-top:6px">AO3 can't store pictures: upload one to an image host and paste the direct link (it usually ends in .png or .jpg).</p>
       <div class="row2" style="margin-top:12px">
         <div class="field"><label for="play">How the lines appear</label>
           <select id="play">
@@ -1033,11 +1259,11 @@ textarea.code {
     if (type === "opt") return { type: "opt", tag: "", red: false, used: false, text: "", pick: false, echo: true, roll: false, d1: 5, d2: 3, bonus: 3, sideWho: "", sideText: "" };
     return { type: "line", who: who || "You", color: "auto", diff: "", result: "Success", text: "" };
   }
-  function emptyState() { return { head: "", portrait: "", portraitAlt: "", mode: "", speed: "normal", lines: [newLine("line")] }; }
+  function emptyState() { return { head: "", portraits: [], mode: "", speed: "normal", lines: [newLine("line")] }; }
   function exampleState() {
     return {
       head: "Martinaise, the harbour. 09:40",
-      portrait: "", portraitAlt: "", mode: "click", speed: "normal",
+      portraits: [], mode: "click", speed: "normal",
       lines: [
         { type: "narr", text: "The container door is shut. A padlock the size of a fist hangs from it, wet with sea air." },
         { type: "line", who: "Kim Kitsuragi", color: "auto", diff: "", result: "Success", text: "Locked from the outside. Whoever closed this didn't want it opened in a hurry." },
@@ -1143,6 +1369,25 @@ textarea.code {
     return '<span class="' + nameClass(colorKey) + '">' + fmt(who) + '</span> ';
   }
 
+  /* ---------- Portraits ----------
+     The frame on the left shows whoever spoke last. Each time a speaker with a portrait takes
+     over, buildHTML/buildFL add their picture to the frame, marked with when it arrives (the
+     same moment their line does); a later picture covers an earlier one. */
+  function picList(st) {
+    return (st.portraits || []).filter(function (p) { return p && String(p.src || "").trim(); });
+  }
+  function picFor(st, who) {
+    var w = String(who || "").trim().toLowerCase();
+    if (!w) return null;
+    var hit = null;
+    picList(st).forEach(function (p) { if (!hit && String(p.who || "").trim().toLowerCase() === w) hit = p; });
+    return hit;
+  }
+  function picHTML(p, cls, imgAttr) {
+    var src = String(p.src).trim().replace(/"/g, "%22");
+    return '<span class="sc-pic' + cls + '"><img' + (imgAttr || "") + ' src="' + esc(src) + '" alt="' + esc(String(p.who || "").trim()) + '" /></span>';
+  }
+
   function buildHTML(st) {
     var watch = st.mode === "watch", click = st.mode === "click";
     var out = [];
@@ -1155,14 +1400,11 @@ textarea.code {
       return a;
     }
 
-    var speedCls = " sc-speed-" + (SPEED[st.speed] ? st.speed : "normal");
-    if (click) out.push('<div class="sc-box sc-click' + speedCls + '">');
-    else if (watch) {
-      out.push('<div class="sc-box sc-play' + speedCls + '">');
-      out.push('<p class="sc-watch"><span>&#9654; Watch</span></p>');
-    } else out.push('<div class="sc-box">');
-    if (st.head.trim()) out.push('<p class="sc-head">' + fmt(st.head) + "</p>");
-    if (st.portrait.trim()) out.push('<p class="sc-portrait"><img src="' + esc(st.portrait.trim()) + '" alt="' + esc(st.portraitAlt || "Portrait") + '" /></p>');
+    /* portraits for the frame; a picture with no name is up from the start */
+    var pics = [], curPic = null, mNo = 0, gNo = 0;
+    picList(st).forEach(function (p) {
+      if (!String(p.who || "").trim() && !curPic) { curPic = p; pics.push(picHTML(p, " sc-p0")); }
+    });
 
     /* paragraphs, with each run of reply choices gathered into one group */
     var seq = [], g = null;
@@ -1177,14 +1419,18 @@ textarea.code {
       var last = idx === seq.length - 1;
       /* After the story's reply has been picked, Watch mode carries on with Continue buttons. */
       var stepMode = click || (watch && gated);
-      var cls = "", isStep = false;
+      var cls = "", isStep = false, when = " sc-p0";
       if (shown++ && stepMode) {
-        out.push('<details class="sc-more' + (gated ? " sc-after" : "") + '"><summary>Continue</summary></details>');
-        cls += " sc-step"; isStep = true;
-      }
+        mNo++;
+        out.push('<details class="sc-more sc-m' + mNo + (gated ? " sc-after" : "") + '"><summary>Continue</summary></details>');
+        cls += " sc-step"; isStep = true; when = " sc-p" + mNo;
+      } else if (gated) when = " sc-q" + gNo;
       if (gated) cls += " sc-after";
-      if (watch && !gated) cls += " sc-fade sc-at-" + at(it.opts ? "" : (it.who || "") + " " + it.text);
+      if (watch && !gated) { var fadeAt = " sc-fade sc-at-" + at(it.opts ? "" : (it.who || "") + " " + it.text); cls += fadeAt; when = fadeAt; }
       var body = function (text) { return isStep ? wordsHTML(fmt(text), st.speed) : fmt(text); };
+      /* a speaker with a portrait takes over the frame when their line arrives */
+      var pic = !it.opts && it.type === "line" ? picFor(st, it.who) : null;
+      if (pic && pic !== curPic) { curPic = pic; pics.push(picHTML(pic, when)); }
 
       if (!it.opts) {
         var html;
@@ -1209,7 +1455,7 @@ textarea.code {
         var inner = '<span class="sc-num">' + (i + 1) + '.</span> ' + (tag ? '<span class="' + (o.red ? "sc-red" : "sc-white") + '">' + fmt(tag) + "</span> " : "") + fmt(o.text);
         var oc = "sc-opt" + (o.used ? " sc-used" : "");
         if (o === pick) {
-          out.push('<details class="sc-pick"><summary class="' + oc + '">' + inner + "</summary></details>");
+          out.push('<details class="sc-pick sc-g' + (gNo + 1) + '"><summary class="' + oc + '">' + inner + "</summary></details>");
         } else if ((o.sideText || "").trim()) {
           var who = (o.sideWho || "").trim();
           var ans = who
@@ -1223,14 +1469,24 @@ textarea.code {
       });
       out.push("</div>");
       if (pick) {
-        gated = true;
+        gated = true; gNo++;
         if (pick.echo) out.push('<p class="sc-line sc-echo sc-after">' + speakerHTML("You", "white") + '<span class="sc-dash">–</span> ' + wordsHTML(fmt(pick.text), st.speed) + "</p>");
         if (pick.roll) out.push(rollHTML(pick));
       }
     });
     lastPlay = { total: watch ? prevAt : 0, capped: capped };
-    out.push("</div>");
-    return out.join("\n");
+
+    var speedCls = " sc-speed-" + (SPEED[st.speed] ? st.speed : "normal");
+    var cast = pics.length ? " sc-cast" : "";
+    var top = [];
+    if (click) top.push('<div class="sc-box sc-click' + speedCls + cast + '">');
+    else if (watch) {
+      top.push('<div class="sc-box sc-play' + speedCls + cast + '">');
+      top.push('<p class="sc-watch"><span>&#9654; Watch</span></p>');
+    } else top.push('<div class="sc-box' + cast + '">');
+    if (st.head.trim()) top.push('<p class="sc-head">' + fmt(st.head) + "</p>");
+    if (!cast) return top.concat(out, ["</div>"]).join("\n");
+    return top.concat(['<div class="sc-stage">' + pics.join("") + "</div>", '<div class="sc-col">'], out, ["</div>", "</div>"]).join("\n");
   }
 
   /* ---------- Code for Fiction.live ----------
@@ -1256,7 +1512,7 @@ textarea.code {
     return "{button '" + label.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'}" +
       sets.map(function (s) { return "{set " + s + "}"; }).join("") + "{refresh}{/button}";
   }
-  function flKeep(st) { return { head: st.head, portrait: st.portrait, portraitAlt: st.portraitAlt, mode: st.mode, speed: st.speed, lines: st.lines }; }
+  function flKeep(st) { return { head: st.head, portraits: st.portraits, mode: st.mode, speed: st.speed, lines: st.lines }; }
 
   function buildFL(st) {
     var watch = st.mode === "watch", click = st.mode === "click";
@@ -1277,12 +1533,16 @@ textarea.code {
     /* plain HTML first, commands after, so flText never touches a command's braces */
     function part(html, need) { return flText(html).replace("@@NEW@@", isNew(need)); }
 
-    out.push("// Speech Cabinet conversation for Fiction.live: all of this goes inside one Scripting Code Block.");
-    out.push("// speech-cabinet-data " + toB64(json));
-    out.push("{if not " + I + "}{set " + I + " 1}{set " + V + " 0}{set " + A + " 0}{/if}");
-    out.push('<div class="sc-box' + (click ? " sc-click" : watch ? " sc-play" : "") + " sc-speed-" + (SPEED[st.speed] ? st.speed : "normal") + '">');
-    if (st.head.trim()) out.push(flText('<p class="sc-head">' + fmt(st.head) + "</p>"));
-    if (st.portrait.trim()) out.push('<p class="sc-portrait"><img src="' + st.portrait.trim().replace(/"/g, "%22").replace(/[{}]/g, encodeURIComponent) + '" alt="' + flText(esc(st.portraitAlt || "Portrait")).replace(/"/g, "") + '" /></p>');
+    /* the frame's pictures: each shows from the step its speaker's line does, a later one on top.
+       "selfPosition" stops Fiction.live wrapping each picture in a centred <figure> of its own. */
+    var pics = [], curPic = null;
+    function flPic(p, need, extra) {
+      var html = picHTML({ who: flText(esc(String(p.who || ""))).replace(/"/g, ""), src: String(p.src).replace(/[{}]/g, encodeURIComponent) }, extra + "@@NEW@@", ' class="selfPosition"');
+      return shownFrom(need, html.replace(/&amp;/g, "&").replace("@@NEW@@", isNew(need)));
+    }
+    picList(st).forEach(function (p) {
+      if (!String(p.who || "").trim() && !curPic) { curPic = p; pics.push(flPic(p, 0, "")); }
+    });
     if (watch) out.push("{if " + V + " == 0}" + '<p class="sc-watch">' + flBtn("▶ Watch", [V + " 1", A + " 0"]) + "</p>{/if}");
 
     var seq = [], g = null;
@@ -1306,6 +1566,8 @@ textarea.code {
       var words = stepMode && idx > 0;
       var cls = watch && !gated ? " sc-fade sc-at-" + at(it.opts ? "" : (it.who || "") + " " + it.text) : "";
       var body = function (text) { return words ? wordsHTML(fmt(text), st.speed) : fmt(text); };
+      var pic = !it.opts && it.type === "line" ? picFor(st, it.who) : null;
+      if (pic && pic !== curPic) { curPic = pic; pics.push(flPic(pic, need, cls)); }
 
       if (!it.opts) {
         var html;
@@ -1363,9 +1625,18 @@ textarea.code {
       out.push("{if " + V + " >= " + cur + "}" + '<p class="sc-again">' +
         flBtn("↺ Replay", [V + " 0", A + " 0"].concat(sides.map(function (s) { return s + " 0"; }))) + "</p>{/if}");
     }
-    out.push("</div>");
     lastPlay = { total: watch ? prevAt : 0, capped: capped };
-    return out.join("\n");
+
+    var cast = pics.length ? " sc-cast" : "";
+    var top = [
+      "// Speech Cabinet conversation for Fiction.live: all of this goes inside one Scripting Code Block.",
+      "// speech-cabinet-data " + toB64(json),
+      "{if not " + I + "}{set " + I + " 1}{set " + V + " 0}{set " + A + " 0}{/if}",
+      '<div class="sc-box' + (click ? " sc-click" : watch ? " sc-play" : "") + " sc-speed-" + (SPEED[st.speed] ? st.speed : "normal") + cast + '">'
+    ];
+    if (st.head.trim()) top.push(flText('<p class="sc-head">' + fmt(st.head) + "</p>"));
+    if (!cast) return top.concat(out, ["</div>"]).join("\n");
+    return top.concat(['<div class="sc-stage">' + pics.join("") + "</div>", '<div class="sc-col">'], out, ["</div>", "</div>"]).join("\n");
   }
 
   /* A tiny runner for the part of Fiction.live's language that buildFL() writes, for the preview. */
@@ -1426,8 +1697,13 @@ textarea.code {
     var doc = new DOMParser().parseFromString(code, "text/html");
     var box = doc.querySelector(".sc-box");
     if (!box) throw new Error("no box");
-    var st = { head: "", portrait: "", portraitAlt: "", mode: box.classList.contains("sc-click") ? "click" : box.classList.contains("sc-play") ? "watch" : "", speed: "normal", lines: [] };
+    var st = { head: "", portraits: [], mode: box.classList.contains("sc-click") ? "click" : box.classList.contains("sc-play") ? "watch" : "", speed: "normal", lines: [] };
     ["slow", "fast"].forEach(function (s) { if (box.classList.contains("sc-speed-" + s)) st.speed = s; });
+    var addPic = function (who, src) {
+      if (!src || st.portraits.some(function (p) { return p.who.toLowerCase() === who.toLowerCase(); })) return;
+      st.portraits.push({ who: who, src: src });
+    };
+    box.querySelectorAll(".sc-pic img").forEach(function (img) { addPic((img.getAttribute("alt") || "").trim(), img.getAttribute("src") || ""); });
     var lastOpt = null, lastPick = null;
     box.querySelectorAll(".sc-head, .sc-portrait, .sc-line, .sc-narr, .sc-opt, .sc-roll").forEach(function (el) {
       var c = el.classList;
@@ -1450,7 +1726,7 @@ textarea.code {
         lastOpt.sideText = unfmt(ac);
         return;
       }
-      if (c.contains("sc-portrait")) { var img = el.querySelector("img"); if (img) { st.portrait = img.getAttribute("src") || ""; st.portraitAlt = img.getAttribute("alt") || ""; } return; }
+      if (c.contains("sc-portrait")) { var img = el.querySelector("img"); if (img) addPic("", img.getAttribute("src") || ""); return; }
       if (c.contains("sc-narr")) { st.lines.push({ type: "narr", text: unfmt(el) }); return; }
       var cl = el.cloneNode(true);
       if (c.contains("sc-opt")) {
@@ -1639,8 +1915,11 @@ textarea.code {
     /* reply choices saved before picks and dice existed get the new fields' defaults */
     state.lines = state.lines.map(function (l) { return l.type === "opt" ? Object.assign(newLine("opt"), l) : l; });
     if (!SPEED[state.speed]) state.speed = "normal";
+    /* the older single portrait becomes a picture that shows from the start */
+    if (!Array.isArray(state.portraits)) state.portraits = state.portrait ? [{ who: "", src: state.portrait }] : [];
+    delete state.portrait; delete state.portraitAlt;
     $("#head").value = state.head;
-    $("#portrait").value = state.portrait;
+    renderPics();
     $("#play").value = state.mode;
     $("#speed").value = state.speed;
   }
@@ -1724,17 +2003,54 @@ textarea.code {
   });
 
   $("#head").addEventListener("input", function (e) { state.head = e.target.value; render(); });
-  $("#portrait").addEventListener("input", function (e) {
-    state.portrait = e.target.value;
-    var v = e.target.value.trim(), note = $("#portrait-note");
-    if (v && /^https?:\/\/(www\.|m\.)?imgur\.com\//i.test(v)) { note.className = "hint bad"; note.textContent = "That's an Imgur page, not the picture. Right-click the picture, choose “Copy image address”, and paste that (it starts with i.imgur.com)."; }
-    else if (v && !/^https?:\/\//i.test(v)) { note.className = "hint bad"; note.textContent = "The link should start with https://"; }
-    else { note.className = "hint"; note.textContent = PORTRAIT_NOTE[site]; }
-    render();
+  /* Portraits: one row per character (name, picture link) */
+  var picsEl = $("#pics");
+  function renderPics(focusIdx) {
+    picsEl.innerHTML = state.portraits.map(function (p, i) {
+      return '<div class="pic-row" data-p="' + i + '">' +
+        '<input type="text" data-pf="who" list="who-list" value="' + esc(p.who || "") + '" placeholder="Who (empty: from the start)" aria-label="Portrait ' + (i + 1) + ': who">' +
+        '<input type="url" data-pf="src" value="' + esc(p.src || "") + '" placeholder="https://i.imgur.com/....png" aria-label="Portrait ' + (i + 1) + ': picture link">' +
+        '<button type="button" class="icon-btn del" data-pact="del" title="Remove" aria-label="Remove portrait ' + (i + 1) + '">×</button></div>';
+    }).join("");
+    if (focusIdx != null) { var f = picsEl.querySelector('[data-p="' + focusIdx + '"] input'); if (f) f.focus(); }
+    checkPics();
+  }
+  function checkPics() {
+    var note = $("#portrait-note"), bad = "";
+    state.portraits.forEach(function (p) {
+      var v = String(p.src || "").trim();
+      if (bad || !v) return;
+      if (/^https?:\/\/(www\.|m\.)?imgur\.com\//i.test(v)) bad = "That's an Imgur page, not the picture. Right-click the picture, choose “Copy image address”, and paste that (it starts with i.imgur.com).";
+      else if (!/^https?:\/\//i.test(v)) bad = "A picture link should start with https://";
+    });
+    note.className = bad ? "hint bad" : "hint";
+    note.textContent = bad || PORTRAIT_NOTE[site];
+  }
+  picsEl.addEventListener("input", function (e) {
+    var row = e.target.closest(".pic-row"), f = e.target.dataset.pf; if (!row || !f) return;
+    state.portraits[+row.dataset.p][f] = e.target.value;
+    checkPics(); render();
+  });
+  picsEl.addEventListener("click", function (e) {
+    var b = e.target.closest('[data-pact="del"]'); if (!b) return;
+    state.portraits.splice(+b.closest(".pic-row").dataset.p, 1);
+    renderPics(); render();
+  });
+  $("#add-pic").addEventListener("click", function () {
+    /* suggest the first speaker who doesn't have a portrait yet */
+    var have = state.portraits.map(function (p) { return String(p.who || "").trim().toLowerCase(); }), who = "";
+    state.lines.some(function (l) {
+      var w = l.type === "line" ? String(l.who || "").trim() : "";
+      if (w && !skillFamily(w) && w.toLowerCase() !== "you" && have.indexOf(w.toLowerCase()) < 0) { who = w; return true; }
+      return false;
+    });
+    state.portraits.push({ who: who, src: "" });
+    renderPics(); render();
+    var f = picsEl.querySelector('[data-p="' + (state.portraits.length - 1) + '"] [data-pf="src"]'); if (f) f.focus();
   });
   var PORTRAIT_NOTE = {
-    ao3: "AO3 can't store pictures: upload one to an image host and paste the direct link (it usually ends in .png or .jpg).",
-    fl: "Paste a direct link to the picture (it usually ends in .png or .jpg)."
+    ao3: "AO3 can't store pictures: upload them to an image host and paste the direct link (it usually ends in .png or .jpg). Portraits about 4 wide by 5 tall fit the frame best.",
+    fl: "Paste a direct link to the picture (it usually ends in .png or .jpg). Portraits about 4 wide by 5 tall fit the frame best."
   };
 
   /* ---------- Copy, load, clear ---------- */
@@ -1765,6 +2081,7 @@ textarea.code {
         var got = JSON.parse(fromB64(fd[1]));
         if (!got || !Array.isArray(got.lines) || !got.lines.length) throw new Error("empty");
         state = Object.assign(emptyState(), got);
+        if (!Array.isArray(got.portraits)) delete state.portraits;   /* older code: syncFields turns its single portrait into one */
         setSite("fl");
       } else state = parseHTML(v);
       syncFields(); renderEditor(); render();
@@ -1810,7 +2127,7 @@ textarea.code {
       ? "Plays by itself after the reader presses Watch, like Speech Cabinet"
       : "Plays by itself when pointed at or tapped, like Speech Cabinet's Watch";
     codeOut.setAttribute("aria-label", "Conversation code for " + (site === "fl" ? "Fiction.live" : "AO3"));
-    var pn = $("#portrait-note"); if (!pn.classList.contains("bad")) pn.textContent = PORTRAIT_NOTE[site];
+    checkPics();
     render();
   }
   document.querySelectorAll("[data-site-btn]").forEach(function (b) {

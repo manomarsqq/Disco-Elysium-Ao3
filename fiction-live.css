@@ -169,6 +169,43 @@
 /* The last line in the box doesn't need space under it. */
 .sc-box .sc-last { margin-bottom: 0; }
 
+/* Portraits that follow the speaker, like in the game.
+   <div class="sc-box sc-cast">
+   <div class="sc-stage">
+     <span class="sc-pic"><img src="https://..." alt="Kim Kitsuragi" /></span>
+   </div>
+   <div class="sc-col"> ...the lines... </div>
+   </div>
+   Every portrait sits in the same frame on the left, and a later one
+   covers an earlier one, so the frame shows whoever spoke last. On a
+   narrow screen the lines drop below the frame. */
+.sc-box.sc-cast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.sc-cast > .sc-head { flex: 1 1 100%; }
+.sc-stage {
+  position: relative;
+  flex: 0 0 7.5em;
+  height: 9.4em;
+  margin: 0.2em 1.2em 1em 0;
+}
+.sc-col { flex: 1 1 15em; min-width: 0; }
+.sc-pic {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  background: #0b0b0c;
+  border: 0.3em solid #2b2b2c;
+  box-shadow: 0 0.2em 0.6em rgba(0, 0, 0, 0.6);
+  transition: opacity 0.4s ease-out;
+}
+.sc-pic img { display: block; width: 100%; height: auto; }
+
 /* =====================================================================
    6. BUTTONS AND DICE
    Fiction.live draws every scripted button as
@@ -240,6 +277,10 @@
   letter-spacing: 0.12em;
 }
 .sc-box .sc-again fl-ui.inStoryButton:hover { color: #b9b9bf; }
+
+/* Portraits: Fiction.live opens any picture full-screen when it's
+   clicked; the frame's pictures ignore clicks instead. */
+.sc-box .sc-pic img { pointer-events: none; max-width: none; margin: 0; }
 
 /* The dice roll line. */
 .sc-box .sc-roll { text-indent: 0; padding-left: 0; }

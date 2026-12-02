@@ -187,6 +187,43 @@
 /* The last line in the box doesn't need space under it. */
 .sc-box .sc-last { margin-bottom: 0; }
 
+/* Portraits that follow the speaker, like in the game.
+   <div class="sc-box sc-cast">
+   <div class="sc-stage">
+     <span class="sc-pic"><img src="https://..." alt="Kim Kitsuragi" /></span>
+   </div>
+   <div class="sc-col"> ...the lines... </div>
+   </div>
+   Every portrait sits in the same frame on the left, and a later one
+   covers an earlier one, so the frame shows whoever spoke last. On a
+   narrow screen the lines drop below the frame. */
+.sc-box.sc-cast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.sc-cast > .sc-head { flex: 1 1 100%; }
+.sc-stage {
+  position: relative;
+  flex: 0 0 7.5em;
+  height: 9.4em;
+  margin: 0.2em 1.2em 1em 0;
+}
+.sc-col { flex: 1 1 15em; min-width: 0; }
+.sc-pic {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  background: #0b0b0c;
+  border: 0.3em solid #2b2b2c;
+  box-shadow: 0 0.2em 0.6em rgba(0, 0, 0, 0.6);
+  transition: opacity 0.4s ease-out;
+}
+.sc-pic img { display: block; width: 100%; height: auto; }
+
 /* =====================================================================
    6. PLAY MODE (lines fade in one by one, like Speech Cabinet's Watch)
    Add "sc-play" to the box, give every line "sc-fade" plus "sc-at-N"
@@ -487,3 +524,179 @@
 }
 .sc-ok { color: #8fd16a; }
 .sc-bad { color: #e23b3b; }
+
+/* =====================================================================
+   9. PORTRAITS IN CONTINUE MODE
+   Each Continue button is numbered (sc-m1, sc-m2...) and a portrait
+   that arrives with the line after it gets the same number (sc-p1,
+   sc-p2...). It stays hidden until that button has been clicked.
+   Portraits after the story's reply wait for that reply instead: the
+   reply is sc-g1, sc-g2... and its portraits sc-q1, sc-q2...
+   In Watch mode a portrait fades in with its line (sc-fade sc-at-N),
+   and in "all at once" mode it simply shows (sc-p0).
+   The builder numbers everything for you. These rules use :has(); in
+   a browser that doesn't understand it nothing is hidden, and the
+   frame shows the last portrait.
+   ===================================================================== */
+.sc-cast:not(:has(.sc-m1[open])) .sc-p1 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m2[open])) .sc-p2 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m3[open])) .sc-p3 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m4[open])) .sc-p4 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m5[open])) .sc-p5 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m6[open])) .sc-p6 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m7[open])) .sc-p7 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m8[open])) .sc-p8 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m9[open])) .sc-p9 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m10[open])) .sc-p10 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m11[open])) .sc-p11 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m12[open])) .sc-p12 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m13[open])) .sc-p13 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m14[open])) .sc-p14 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m15[open])) .sc-p15 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m16[open])) .sc-p16 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m17[open])) .sc-p17 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m18[open])) .sc-p18 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m19[open])) .sc-p19 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m20[open])) .sc-p20 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m21[open])) .sc-p21 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m22[open])) .sc-p22 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m23[open])) .sc-p23 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m24[open])) .sc-p24 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m25[open])) .sc-p25 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m26[open])) .sc-p26 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m27[open])) .sc-p27 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m28[open])) .sc-p28 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m29[open])) .sc-p29 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m30[open])) .sc-p30 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m31[open])) .sc-p31 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m32[open])) .sc-p32 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m33[open])) .sc-p33 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m34[open])) .sc-p34 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m35[open])) .sc-p35 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m36[open])) .sc-p36 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m37[open])) .sc-p37 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m38[open])) .sc-p38 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m39[open])) .sc-p39 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m40[open])) .sc-p40 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m41[open])) .sc-p41 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m42[open])) .sc-p42 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m43[open])) .sc-p43 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m44[open])) .sc-p44 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m45[open])) .sc-p45 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m46[open])) .sc-p46 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m47[open])) .sc-p47 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m48[open])) .sc-p48 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m49[open])) .sc-p49 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m50[open])) .sc-p50 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m51[open])) .sc-p51 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m52[open])) .sc-p52 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m53[open])) .sc-p53 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m54[open])) .sc-p54 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m55[open])) .sc-p55 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m56[open])) .sc-p56 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m57[open])) .sc-p57 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m58[open])) .sc-p58 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m59[open])) .sc-p59 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m60[open])) .sc-p60 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m61[open])) .sc-p61 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m62[open])) .sc-p62 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m63[open])) .sc-p63 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m64[open])) .sc-p64 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m65[open])) .sc-p65 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m66[open])) .sc-p66 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m67[open])) .sc-p67 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m68[open])) .sc-p68 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m69[open])) .sc-p69 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m70[open])) .sc-p70 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m71[open])) .sc-p71 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m72[open])) .sc-p72 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m73[open])) .sc-p73 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m74[open])) .sc-p74 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m75[open])) .sc-p75 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m76[open])) .sc-p76 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m77[open])) .sc-p77 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m78[open])) .sc-p78 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m79[open])) .sc-p79 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m80[open])) .sc-p80 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m81[open])) .sc-p81 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m82[open])) .sc-p82 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m83[open])) .sc-p83 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m84[open])) .sc-p84 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m85[open])) .sc-p85 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m86[open])) .sc-p86 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m87[open])) .sc-p87 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m88[open])) .sc-p88 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m89[open])) .sc-p89 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m90[open])) .sc-p90 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m91[open])) .sc-p91 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m92[open])) .sc-p92 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m93[open])) .sc-p93 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m94[open])) .sc-p94 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m95[open])) .sc-p95 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m96[open])) .sc-p96 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m97[open])) .sc-p97 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m98[open])) .sc-p98 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m99[open])) .sc-p99 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m100[open])) .sc-p100 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m101[open])) .sc-p101 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m102[open])) .sc-p102 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m103[open])) .sc-p103 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m104[open])) .sc-p104 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m105[open])) .sc-p105 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m106[open])) .sc-p106 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m107[open])) .sc-p107 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m108[open])) .sc-p108 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m109[open])) .sc-p109 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m110[open])) .sc-p110 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m111[open])) .sc-p111 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m112[open])) .sc-p112 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m113[open])) .sc-p113 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m114[open])) .sc-p114 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m115[open])) .sc-p115 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m116[open])) .sc-p116 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m117[open])) .sc-p117 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m118[open])) .sc-p118 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m119[open])) .sc-p119 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m120[open])) .sc-p120 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m121[open])) .sc-p121 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m122[open])) .sc-p122 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m123[open])) .sc-p123 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m124[open])) .sc-p124 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m125[open])) .sc-p125 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m126[open])) .sc-p126 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m127[open])) .sc-p127 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m128[open])) .sc-p128 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m129[open])) .sc-p129 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m130[open])) .sc-p130 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m131[open])) .sc-p131 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m132[open])) .sc-p132 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m133[open])) .sc-p133 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m134[open])) .sc-p134 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m135[open])) .sc-p135 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m136[open])) .sc-p136 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m137[open])) .sc-p137 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m138[open])) .sc-p138 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m139[open])) .sc-p139 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m140[open])) .sc-p140 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m141[open])) .sc-p141 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m142[open])) .sc-p142 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m143[open])) .sc-p143 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m144[open])) .sc-p144 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m145[open])) .sc-p145 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m146[open])) .sc-p146 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m147[open])) .sc-p147 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m148[open])) .sc-p148 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m149[open])) .sc-p149 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-m150[open])) .sc-p150 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g1[open])) .sc-q1 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g2[open])) .sc-q2 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g3[open])) .sc-q3 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g4[open])) .sc-q4 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g5[open])) .sc-q5 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g6[open])) .sc-q6 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g7[open])) .sc-q7 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g8[open])) .sc-q8 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g9[open])) .sc-q9 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g10[open])) .sc-q10 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g11[open])) .sc-q11 { opacity: 0; visibility: hidden; }
+.sc-cast:not(:has(.sc-g12[open])) .sc-q12 { opacity: 0; visibility: hidden; }
